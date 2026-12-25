@@ -1,0 +1,809 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scientific Calculator Online – Free Advanced Calculator | Calculate All Things</title>
+<meta name="description" content="Free online scientific calculator with trigonometry, logarithms, powers, roots, factorials, memory, scientific notation and calculation history.">
+<link rel="canonical" href="https://calculateallthings.com/scientific-calculator.html">
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f7fb;color:#193047;line-height:1.7}
+header{background:#123c69;color:white;text-align:center;padding:25px}
+header h1{margin:0}
+nav{background:white;text-align:center;padding:15px}
+nav a{color:#145b9b;margin:10px;text-decoration:none}
+main{max-width:950px;margin:25px auto;padding:0 15px}
+.card{background:white;border-radius:12px;padding:25px;margin-bottom:22px;box-shadow:0 3px 15px #123c6915}
+h2,h3{color:#123c69}
+.calculator{max-width:700px;margin:auto;background:#142c46;padding:20px;border-radius:16px}
+.display{background:#edf7ed;border-radius:9px;padding:16px;margin-bottom:15px}
+#expression{width:100%;background:transparent;border:0;font-size:22px;color:#193047;text-align:right;padding:8px}
+#answer{font-size:32px;font-weight:bold;text-align:right;overflow-wrap:anywhere;min-height:50px}
+#status{font-size:13px;color:#526779}
+.keypad{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+button{font-family:inherit;cursor:pointer;border:0;border-radius:7px;padding:15px 3px;font-size:16px;font-weight:bold;background:#e6edf4;color:#193047}
+button:hover{filter:brightness(.9)}
+button:focus-visible,input:focus-visible{outline:3px solid #f4b942}
+.function{background:#365c80;color:white}
+.operator{background:#1463a5;color:white}
+.clear{background:#b93838;color:white}
+.equal{background:#23834b;color:white;grid-column:span 2}
+.zero{grid-column:span 2}
+.modebar{display:flex;gap:8px;margin-bottom:12px}
+.modebar button{flex:1;padding:10px}
+.active{background:#27854b;color:white}
+.memory{background:#526779;color:white}
+.history{background:#edf4fa;border-radius:8px;padding:15px;margin-top:20px}
+.history button{font-size:14px;padding:8px 12px}
+#historyList{padding-left:22px;overflow-wrap:anywhere}
+#historyList button{background:transparent;text-align:left;padding:4px;color:#145b9b}
+table{width:100%;border-collapse:collapse}
+td,th{padding:12px;border-bottom:1px solid #ddd;text-align:left}
+th{background:#123c69;color:white}
+.table-wrap{overflow-x:auto}
+a{color:#145b9b}
+footer{text-align:center;padding:25px;color:#526779}
+@media(max-width:600px){
+.card{padding:12px}
+.calculator{padding:10px}
+.keypad{gap:5px}
+button{font-size:13px;padding:13px 2px}
+#expression{font-size:18px}
+#answer{font-size:26px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>Scientific Calculator</h1>
+<p>Calculate All Things</p>
+</header>
+
+<nav>
+<a href="/">Home</a>
+<a href="/percentage-calculator.html">Percentage Calculator</a>
+<a href="/compound-interest-calculator.html">Compound Interest</a>
+</nav>
+
+<main>
+
+<section class="card">
+
+<h2>Advanced Online Scientific Calculator</h2>
+
+<p>Perform arithmetic, trigonometric, logarithmic and exponential calculations. Use the keypad or enter mathematical expressions directly with your keyboard.</p>
+
+<div class="calculator">
+
+<div class="display">
+<div id="status">DEG | Memory: 0</div>
+<input id="expression" type="text" aria-label="Mathematical expression" autocomplete="off" spellcheck="false" placeholder="Enter calculation">
+<div id="answer" aria-live="polite">0</div>
+</div>
+
+<div class="modebar">
+<button id="deg" class="active" onclick="setMode('DEG')">DEG</button>
+<button id="rad" onclick="setMode('RAD')">RAD</button>
+</div>
+
+<div class="keypad">
+
+<button class="memory" onclick="memoryAction('MC')">MC</button>
+<button class="memory" onclick="memoryAction('MR')">MR</button>
+<button class="memory" onclick="memoryAction('M+')">M+</button>
+<button class="memory" onclick="memoryAction('M-')">M−</button>
+<button class="clear" onclick="clearAll()">AC</button>
+<button class="clear" onclick="backspace()">DEL</button>
+
+<button class="function" onclick="insert('sin(')">sin</button>
+<button class="function" onclick="insert('cos(')">cos</button>
+<button class="function" onclick="insert('tan(')">tan</button>
+<button class="function" onclick="insert('asin(')">sin⁻¹</button>
+<button class="function" onclick="insert('acos(')">cos⁻¹</button>
+<button class="function" onclick="insert('atan(')">tan⁻¹</button>
+
+<button class="function" onclick="insert('log(')">log</button>
+<button class="function" onclick="insert('ln(')">ln</button>
+<button class="function" onclick="insert('sqrt(')">√</button>
+<button class="function" onclick="insert('cbrt(')">∛</button>
+<button class="function" onclick="insert('^2')">x²</button>
+<button class="function" onclick="insert('^3')">x³</button>
+
+<button class="function" onclick="insert('^')">xʸ</button>
+<button class="function" onclick="insert('10^(')">10ˣ</button>
+<button class="function" onclick="insert('exp(')">eˣ</button>
+<button class="function" onclick="insert('!')">x!</button>
+<button class="function" onclick="insert('abs(')">|x|</button>
+<button class="function" onclick="insert('%')">%</button>
+
+<button class="function" onclick="insert('pi')">π</button>
+<button class="function" onclick="insert('e')">e</button>
+<button class="function" onclick="insert('(')">(</button>
+<button class="function" onclick="insert(')')">)</button>
+<button class="function" onclick="insert('E')">EXP</button>
+<button class="function" onclick="insert('ans')">ANS</button>
+
+<button onclick="insert('7')">7</button>
+<button onclick="insert('8')">8</button>
+<button onclick="insert('9')">9</button>
+<button class="operator" onclick="insert('/')">÷</button>
+<button class="function" onclick="insert('floor(')">floor</button>
+<button class="function" onclick="insert('ceil(')">ceil</button>
+
+<button onclick="insert('4')">4</button>
+<button onclick="insert('5')">5</button>
+<button onclick="insert('6')">6</button>
+<button class="operator" onclick="insert('*')">×</button>
+<button class="function" onclick="insert('round(')">round</button>
+<button class="function" onclick="insert('1/(')">1/x</button>
+
+<button onclick="insert('1')">1</button>
+<button onclick="insert('2')">2</button>
+<button onclick="insert('3')">3</button>
+<button class="operator" onclick="insert('-')">−</button>
+<button class="function" onclick="insert('-(')">±</button>
+<button class="function" onclick="insert('^0.5')">x½</button>
+
+<button class="zero" onclick="insert('0')">0</button>
+<button onclick="insert('.')">.</button>
+<button class="operator" onclick="insert('+')">+</button>
+<button class="equal" onclick="calculate()">=</button>
+
+</div>
+</div>
+
+<div class="history">
+<h3>Calculation History</h3>
+<button onclick="clearHistory()">Clear History</button>
+<p><small>Select a previous calculation to reuse its expression.</small></p>
+<ol id="historyList"></ol>
+</div>
+
+</section>
+
+<section class="card">
+
+<h2>How to Use the Scientific Calculator</h2>
+
+<ol>
+<li>Enter a mathematical expression using the keypad or keyboard.</li>
+<li>Select DEG for degrees or RAD for radians when performing trigonometric calculations.</li>
+<li>Use parentheses to group calculations.</li>
+<li>Press the equals button or Enter to calculate the result.</li>
+<li>Use ANS to reuse the most recent successful answer.</li>
+<li>Use memory functions to store and retrieve numerical values.</li>
+</ol>
+
+<h2>Scientific Calculator Functions</h2>
+
+<div class="table-wrap">
+<table>
+<tr><th>Function</th><th>Example</th><th>Result</th></tr>
+<tr><td>Addition</td><td>25+15</td><td>40</td></tr>
+<tr><td>Subtraction</td><td>100-35</td><td>65</td></tr>
+<tr><td>Multiplication</td><td>12*8</td><td>96</td></tr>
+<tr><td>Division</td><td>144/12</td><td>12</td></tr>
+<tr><td>Power</td><td>2^8</td><td>256</td></tr>
+<tr><td>Square root</td><td>sqrt(144)</td><td>12</td></tr>
+<tr><td>Cube root</td><td>cbrt(125)</td><td>5</td></tr>
+<tr><td>Sine in degrees</td><td>sin(30)</td><td>0.5</td></tr>
+<tr><td>Cosine in degrees</td><td>cos(60)</td><td>0.5</td></tr>
+<tr><td>Tangent in degrees</td><td>tan(45)</td><td>1</td></tr>
+<tr><td>Inverse sine in degrees</td><td>asin(0.5)</td><td>30</td></tr>
+<tr><td>Common logarithm</td><td>log(1000)</td><td>3</td></tr>
+<tr><td>Natural logarithm</td><td>ln(e)</td><td>1</td></tr>
+<tr><td>Factorial</td><td>5!</td><td>120</td></tr>
+<tr><td>Absolute value</td><td>abs(-15)</td><td>15</td></tr>
+<tr><td>Percentage</td><td>200*15%</td><td>30</td></tr>
+<tr><td>Scientific notation</td><td>6.02E23</td><td>6.02 × 10²³</td></tr>
+</table>
+</div>
+
+<h2>Understanding the Order of Operations</h2>
+
+<p>Mathematical expressions follow an established order of operations. Parentheses are evaluated first, followed by postfix operations such as factorials and percentages, exponentiation, unary signs, multiplication and division, and finally addition and subtraction.</p>
+
+<p>For example, 5+3*4 equals 17, whereas (5+3)*4 equals 32.</p>
+
+<p>Exponentiation is evaluated from right to left. Therefore, 2^3^2 equals 2^(3^2), or 512.</p>
+
+<h2>Trigonometric Functions</h2>
+
+<p>Trigonometry describes relationships between angles and sides of triangles. It is widely used in mathematics, physics, engineering, navigation and surveying.</p>
+
+<p><strong>Sine:</strong> Opposite side divided by hypotenuse.</p>
+<p><strong>Cosine:</strong> Adjacent side divided by hypotenuse.</p>
+<p><strong>Tangent:</strong> Opposite side divided by adjacent side.</p>
+
+<h3>Common Trigonometric Values</h3>
+
+<div class="table-wrap">
+<table>
+<tr><th>Angle</th><th>Sine</th><th>Cosine</th><th>Tangent</th></tr>
+<tr><td>0°</td><td>0</td><td>1</td><td>0</td></tr>
+<tr><td>30°</td><td>0.5</td><td>0.866025</td><td>0.577350</td></tr>
+<tr><td>45°</td><td>0.707107</td><td>0.707107</td><td>1</td></tr>
+<tr><td>60°</td><td>0.866025</td><td>0.5</td><td>1.732051</td></tr>
+<tr><td>90°</td><td>1</td><td>0</td><td>Undefined</td></tr>
+</table>
+</div>
+
+<h2>Degrees Versus Radians</h2>
+
+<p>Degrees and radians are two different units for measuring angles.</p>
+
+<p>A complete circle contains 360 degrees or 2π radians.</p>
+
+<p><strong>Radians = Degrees × π ÷ 180</strong></p>
+<p><strong>Degrees = Radians × 180 ÷ π</strong></p>
+
+<p>In degree mode, sin(30) equals 0.5. In radian mode, sin(pi/6) also equals 0.5.</p>
+
+<h2>Logarithms and Exponential Functions</h2>
+
+<p>A logarithm determines the exponent required to produce a particular number from a specified base.</p>
+
+<p>The common logarithm uses base 10. For example, log(1000) equals 3 because 10³ equals 1000.</p>
+
+<p>The natural logarithm uses the mathematical constant e, approximately 2.718281828.</p>
+
+<p>Natural logarithms and exponential functions are used in population growth, compound interest, radioactive decay and many scientific models.</p>
+
+<p>Real-valued logarithms require positive arguments.</p>
+
+<h2>Powers and Roots</h2>
+
+<p>Exponentiation represents raising a number to a power. For example, 3^4 equals 81.</p>
+
+<p>A square root determines the nonnegative number whose square equals the input. The square root of 169 is 13.</p>
+
+<p>A cube root determines the number whose cube equals the input. Unlike real square roots, real cube roots can accept negative numbers.</p>
+
+<p>For example, cbrt(-27) equals -3.</p>
+
+<h2>Factorials</h2>
+
+<p>A factorial multiplies a nonnegative integer by every positive integer below it.</p>
+
+<p>5! = 5 × 4 × 3 × 2 × 1 = 120.</p>
+
+<p>By definition, 0! equals 1. Factorials are useful in probability, permutations and combinations.</p>
+
+<p>This calculator supports integer factorials from 0 through 170.</p>
+
+<h2>Scientific Notation</h2>
+
+<p>Scientific notation expresses very large or very small numbers in a compact form.</p>
+
+<p>For example, 300,000,000 can be entered as 3E8. The number 0.000004 can be entered as 4E-6.</p>
+
+<p>The EXP button inserts E for scientific notation. It is different from the eˣ button, which calculates the exponential function.</p>
+
+<h2>Memory Functions</h2>
+
+<div class="table-wrap">
+<table>
+<tr><th>Button</th><th>Purpose</th></tr>
+<tr><td>MC</td><td>Clear stored memory.</td></tr>
+<tr><td>MR</td><td>Recall the stored value into the expression.</td></tr>
+<tr><td>M+</td><td>Add the current expression result to memory.</td></tr>
+<tr><td>M−</td><td>Subtract the current expression result from memory.</td></tr>
+<tr><td>ANS</td><td>Reuse the last successful calculation result.</td></tr>
+<tr><td>AC</td><td>Clear the expression and displayed result.</td></tr>
+<tr><td>DEL</td><td>Delete selected text or the previous character.</td></tr>
+</table>
+</div>
+
+<h2>Worked Science and Engineering Examples</h2>
+
+<h3>Example 1: Calculate the Hypotenuse</h3>
+
+<p>A right triangle has sides measuring 3 meters and 4 meters.</p>
+
+<p>Enter: sqrt(3^2+4^2)</p>
+
+<p>Result: 5 meters.</p>
+
+<h3>Example 2: Calculate Kinetic Energy</h3>
+
+<p>An object has a mass of 10 kilograms and travels at 5 meters per second.</p>
+
+<p>Kinetic energy = 0.5 × mass × velocity².</p>
+
+<p>Enter: 0.5*10*5^2</p>
+
+<p>Result: 125 joules.</p>
+
+<h3>Example 3: Calculate the Area of a Circle</h3>
+
+<p>A circle has a radius of 7 centimeters.</p>
+
+<p>Enter: pi*7^2</p>
+
+<p>Result: Approximately 153.938 square centimeters.</p>
+
+<h3>Example 4: Calculate Compound Growth</h3>
+
+<p>An initial quantity of 1,000 increases by 5% each year for 10 years.</p>
+
+<p>Enter: 1000*(1+0.05)^10</p>
+
+<p>Result: Approximately 1,628.89.</p>
+
+<h2>Frequently Asked Questions</h2>
+
+<h3>Is this scientific calculator free?</h3>
+<p>Yes. The calculator is available without registration or payment.</p>
+
+<h3>Can I use my keyboard?</h3>
+<p>Yes. Type an expression into the input field and press Enter. Escape clears the current expression.</p>
+
+<h3>How do I calculate a percentage?</h3>
+<p>The percentage symbol divides the preceding value by 100. For example, 200*15% equals 30. To increase 200 by 15%, enter 200*(1+15%).</p>
+
+<h3>Does the calculator support implicit multiplication?</h3>
+<p>No. Enter explicit multiplication signs. For example, use 2*pi instead of 2pi and 2*(3+4) instead of 2(3+4).</p>
+
+<h3>Can the calculator solve complex numbers?</h3>
+<p>No. This calculator operates on real numbers. Expressions requiring complex numbers produce an error.</p>
+
+<h3>Why does a calculation sometimes display an error?</h3>
+<p>Errors may result from incomplete expressions, unmatched parentheses, division by zero, unsupported functions or mathematical operations outside their real-number domains.</p>
+
+<h3>How accurate are the results?</h3>
+<p>The calculator uses standard JavaScript floating-point arithmetic and displays up to 15 significant digits. Very large, very small or precision-sensitive calculations may be affected by numerical rounding.</p>
+
+<h3>Is calculation history permanently stored?</h3>
+<p>No. History and memory are maintained only while the current page remains loaded. Reloading the page clears them.</p>
+
+<h2>Related Calculators</h2>
+
+<p>
+<a href="/percentage-calculator.html">Percentage Calculator</a> |
+<a href="/compound-interest-calculator.html">Compound Interest Calculator</a> |
+<a href="/unit-price-calculator.html">Unit Price Calculator</a> |
+<a href="/">Browse All Calculators</a>
+</p>
+
+<p><small>This calculator is intended for general mathematical and educational use. Independently verify results for safety-critical scientific, engineering or professional applications.</small></p>
+
+</section>
+
+</main>
+
+<footer>
+<p>© 2026 Calculate All Things</p>
+<a href="/">Home</a>
+</footer>
+
+<script>
+
+const input = document.getElementById("expression");
+const answer = document.getElementById("answer");
+
+let angleMode = "DEG";
+let memory = 0;
+let lastAnswer = 0;
+let history = [];
+
+function formatNumber(n){
+if(!Number.isFinite(n)){
+throw new Error("Result is undefined or outside the supported range.");
+}
+return String(Number(n.toPrecision(15)));
+}
+
+function updateStatus(){
+document.getElementById("status").textContent =
+angleMode + " | Memory: " + formatNumber(memory);
+}
+
+function setMode(mode){
+angleMode = mode;
+document.getElementById("deg").classList.toggle("active",mode==="DEG");
+document.getElementById("rad").classList.toggle("active",mode==="RAD");
+updateStatus();
+}
+
+function insert(text){
+const start = input.selectionStart ?? input.value.length;
+const end = input.selectionEnd ?? start;
+
+input.value =
+input.value.slice(0,start) +
+text +
+input.value.slice(end);
+
+input.focus();
+input.setSelectionRange(start+text.length,start+text.length);
+}
+
+function clearAll(){
+input.value="";
+answer.textContent="0";
+input.focus();
+}
+
+function backspace(){
+const start=input.selectionStart ?? input.value.length;
+const end=input.selectionEnd ?? start;
+
+if(start!==end){
+input.value=input.value.slice(0,start)+input.value.slice(end);
+input.setSelectionRange(start,start);
+}else if(start>0){
+input.value=input.value.slice(0,start-1)+input.value.slice(end);
+input.setSelectionRange(start-1,start-1);
+}
+input.focus();
+}
+
+function toRadians(x){
+return angleMode==="DEG" ? x*Math.PI/180 : x;
+}
+
+function fromRadians(x){
+return angleMode==="DEG" ? x*180/Math.PI : x;
+}
+
+function factorial(n){
+if(!Number.isInteger(n)||n<0||n>170){
+throw new Error("Factorial requires an integer from 0 to 170.");
+}
+let result=1;
+for(let i=2;i<=n;i++){
+result*=i;
+}
+return result;
+}
+
+function checked(n){
+if(!Number.isFinite(n)){
+throw new Error("Undefined result or numerical overflow.");
+}
+return n;
+}
+
+const mathFunctions = {
+sin:x=>Math.sin(toRadians(x)),
+cos:x=>Math.cos(toRadians(x)),
+tan:x=>{
+const r=toRadians(x);
+if(Math.abs(Math.cos(r))<1e-15){
+throw new Error("Tangent is undefined or too close to a singularity.");
+}
+return Math.tan(r);
+},
+asin:x=>fromRadians(Math.asin(x)),
+acos:x=>fromRadians(Math.acos(x)),
+atan:x=>fromRadians(Math.atan(x)),
+log:x=>Math.log10(x),
+ln:x=>Math.log(x),
+sqrt:x=>Math.sqrt(x),
+cbrt:x=>Math.cbrt(x),
+exp:x=>Math.exp(x),
+abs:x=>Math.abs(x),
+floor:x=>Math.floor(x),
+ceil:x=>Math.ceil(x),
+round:x=>Math.round(x)
+};
+
+function tokenize(source){
+
+source=source
+.replace(/×/g,"*")
+.replace(/÷/g,"/")
+.replace(/−/g,"-")
+.replace(/π/g,"pi");
+
+if(source.length>1000){
+throw new Error("Expression is too long.");
+}
+
+const tokens=[];
+let pos=0;
+
+while(pos<source.length){
+
+if(/\s/.test(source[pos])){
+pos++;
+continue;
+}
+
+const rest=source.slice(pos);
+
+const num=rest.match(/^(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?/);
+
+if(num){
+tokens.push({type:"number",value:checked(Number(num[0]))});
+pos+=num[0].length;
+continue;
+}
+
+const name=rest.match(/^[a-zA-Z]+/);
+
+if(name){
+tokens.push({type:"name",value:name[0].toLowerCase()});
+pos+=name[0].length;
+continue;
+}
+
+if("+-*/^()!%".includes(source[pos])){
+tokens.push({type:source[pos]});
+pos++;
+continue;
+}
+
+throw new Error("Unsupported character: "+source[pos]);
+
+}
+
+tokens.push({type:"end"});
+return tokens;
+
+}
+
+function evaluateExpression(source){
+
+if(!source.trim()){
+throw new Error("Enter a mathematical expression.");
+}
+
+const tokens=tokenize(source);
+let index=0;
+
+function peek(){
+return tokens[index].type;
+}
+
+function take(type){
+if(peek()===type){
+return tokens[index++];
+}
+return null;
+}
+
+function expect(type){
+if(!take(type)){
+throw new Error("Expected "+type);
+}
+}
+
+function primary(){
+
+const num=take("number");
+if(num)return num.value;
+
+if(take("(")){
+const result=expression();
+expect(")");
+return result;
+}
+
+const name=take("name");
+
+if(name){
+
+if(name.value==="pi")return Math.PI;
+if(name.value==="e")return Math.E;
+if(name.value==="ans")return lastAnswer;
+
+if(!Object.prototype.hasOwnProperty.call(mathFunctions,name.value)){
+throw new Error("Unknown function: "+name.value);
+}
+
+expect("(");
+const argument=expression();
+expect(")");
+
+return checked(mathFunctions[name.value](argument));
+
+}
+
+throw new Error("Incomplete or invalid expression.");
+
+}
+
+function postfix(){
+
+let value=primary();
+
+while(peek()==="!"||peek()==="%"){
+
+if(take("!")){
+value=factorial(value);
+}else if(take("%")){
+value/=100;
+}
+
+}
+
+return checked(value);
+
+}
+
+function power(){
+
+let value=postfix();
+
+if(take("^")){
+value=checked(Math.pow(value,unary()));
+}
+
+return value;
+
+}
+
+function unary(){
+
+if(take("+"))return unary();
+if(take("-"))return -unary();
+
+return power();
+
+}
+
+function term(){
+
+let value=unary();
+
+while(peek()==="*"||peek()==="/"){
+
+if(take("*")){
+value=checked(value*unary());
+}else if(take("/")){
+const divisor=unary();
+if(divisor===0){
+throw new Error("Division by zero is undefined.");
+}
+value=checked(value/divisor);
+}
+
+}
+
+return value;
+
+}
+
+function expression(){
+
+let value=term();
+
+while(peek()==="+"||peek()==="-"){
+
+if(take("+")){
+value=checked(value+term());
+}else if(take("-")){
+value=checked(value-term());
+}
+
+}
+
+return value;
+
+}
+
+const result=expression();
+
+if(peek()!=="end"){
+throw new Error("Unexpected input. Use explicit multiplication and check parentheses.");
+}
+
+return checked(result);
+
+}
+
+function calculate(){
+
+try{
+
+const source=input.value;
+const result=evaluateExpression(source);
+
+lastAnswer=result;
+answer.textContent=formatNumber(result);
+
+history.unshift({
+expression:source,
+result:formatNumber(result),
+mode:angleMode
+});
+
+history=history.slice(0,30);
+renderHistory();
+
+}catch(error){
+
+answer.textContent="Error: "+error.message;
+
+}
+
+}
+
+function memoryAction(action){
+
+try{
+
+if(action==="MC"){
+memory=0;
+}else if(action==="MR"){
+insert("("+String(memory)+")");
+}else{
+
+const value=input.value.trim()
+?evaluateExpression(input.value)
+:lastAnswer;
+
+memory=checked(action==="M+"?memory+value:memory-value);
+
+}
+
+updateStatus();
+
+}catch(error){
+
+answer.textContent="Error: "+error.message;
+
+}
+
+}
+
+function renderHistory(){
+
+const list=document.getElementById("historyList");
+list.replaceChildren();
+
+history.forEach(item=>{
+
+const li=document.createElement("li");
+const button=document.createElement("button");
+
+button.type="button";
+
+button.textContent=
+item.expression+" = "+item.result+" ["+item.mode+"]";
+
+button.onclick=()=>{
+
+setMode(item.mode);
+input.value=item.expression;
+input.focus();
+
+};
+
+li.appendChild(button);
+list.appendChild(li);
+
+});
+
+}
+
+function clearHistory(){
+
+history=[];
+renderHistory();
+
+}
+
+input.addEventListener("keydown",event=>{
+
+if(event.key==="Enter"){
+event.preventDefault();
+calculate();
+}else if(event.key==="Escape"){
+clearAll();
+}
+
+});
+
+updateStatus();
+
+</script>
+
+</body>
+</html>
