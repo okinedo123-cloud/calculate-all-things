@@ -1,0 +1,558 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overtime Pay Calculator – Regular, Overtime and Double-Time Pay | Calculate All Things</title>
+<meta name="description" content="Calculate regular wages, overtime pay, double-time pay, overtime premiums and estimated weekly gross earnings with customizable hourly rates and overtime thresholds.">
+<link rel="canonical" href="https://calculateallthings.com/overtime-pay-calculator.html">
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f7fb;color:#193047;line-height:1.7}
+header{background:#123c69;color:white;text-align:center;padding:25px}
+header h1{margin:0}
+nav{background:white;text-align:center;padding:15px;border-bottom:1px solid #ddd}
+nav a{color:#145b9b;margin:8px;text-decoration:none}
+main{max-width:900px;margin:25px auto;padding:0 15px}
+.card{background:white;border-radius:12px;padding:25px;margin-bottom:22px;box-shadow:0 3px 15px #123c6915}
+h2,h3{color:#123c69}
+label{display:block;font-weight:bold;margin-top:15px}
+input,select{width:100%;padding:12px;border:1px solid #aebfcd;border-radius:7px;font-size:16px}
+button{background:#1463a5;color:white;border:0;border-radius:8px;padding:14px;font-size:17px;cursor:pointer;width:100%;margin-top:20px}
+button:hover{background:#123c69}
+table{width:100%;border-collapse:collapse}
+td,th{padding:12px;text-align:left;border-bottom:1px solid #ddd}
+th{background:#123c69;color:white}
+.result{background:#eaf5ff;padding:18px;margin-top:20px;border-radius:10px}
+footer{text-align:center;padding:25px;color:#526779}
+a{color:#145b9b}
+#error{color:#b00020}
+.headline{font-size:28px;font-weight:bold;color:#123c69}
+.table-wrap{overflow-x:auto}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.bar{display:flex;height:24px;border-radius:6px;overflow:hidden;background:#ddd}
+.regular{background:#1463a5}
+.overtime{background:#d18b20}
+.doubletime{background:#27854b}
+.legend{font-size:14px;margin-top:12px}
+[hidden]{display:none!important}
+@media(max-width:600px){
+.fields{grid-template-columns:1fr}
+.card{padding:16px}
+td,th{padding:9px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>Overtime Pay Calculator</h1>
+<p>Calculate All Things</p>
+</header>
+
+<nav>
+<a href="/">Home</a>
+<a href="/salary-calculator.html">Salary</a>
+<a href="/time-duration-calculator.html">Time Duration</a>
+<a href="/percentage-calculator.html">Percentage</a>
+</nav>
+
+<main>
+
+<section class="card">
+
+<h2>Calculate Your Overtime Earnings</h2>
+
+<p>Estimate regular pay, overtime pay, double-time pay and total gross earnings for one workweek using your hourly rate and applicable overtime thresholds.</p>
+
+<div class="fields">
+
+<div>
+<label for="rate">Regular Hourly Pay Rate</label>
+<input id="rate" type="number" min="0" step="0.01" value="20">
+</div>
+
+<div>
+<label for="hours">Total Hours Worked</label>
+<input id="hours" type="number" min="0" max="168" step="0.01" value="50">
+</div>
+
+</div>
+
+<div class="fields">
+
+<div>
+<label for="threshold">Regular Hours Threshold</label>
+<input id="threshold" type="number" min="0" max="168" step="0.01" value="40">
+</div>
+
+<div>
+<label for="multiplier">Overtime Pay Multiplier</label>
+<input id="multiplier" type="number" min="1" max="100" step="0.01" value="1.5">
+</div>
+
+</div>
+
+<label for="doubleEnabled">Include Second Overtime Tier?</label>
+
+<select id="doubleEnabled" onchange="updateDoubleTime()">
+<option value="no">No</option>
+<option value="yes">Yes — Include Double-Time or Higher Rate</option>
+</select>
+
+<div id="doubleFields" class="fields" hidden>
+
+<div>
+<label for="doubleThreshold">Second Tier Begins After Total Hours</label>
+<input id="doubleThreshold" type="number" min="0" max="168" step="0.01" value="60">
+</div>
+
+<div>
+<label for="doubleMultiplier">Second Tier Pay Multiplier</label>
+<input id="doubleMultiplier" type="number" min="1" max="100" step="0.01" value="2">
+</div>
+
+</div>
+
+<label for="currency">Currency</label>
+
+<select id="currency">
+<option value="USD">USD — US Dollar</option>
+<option value="GBP">GBP — British Pound</option>
+<option value="EUR">EUR — Euro</option>
+<option value="CAD">CAD — Canadian Dollar</option>
+<option value="AUD">AUD — Australian Dollar</option>
+<option value="NGN">NGN — Nigerian Naira</option>
+<option value="INR">INR — Indian Rupee</option>
+<option value="JPY">JPY — Japanese Yen</option>
+<option value="ZAR">ZAR — South African Rand</option>
+<option value="CHF">CHF — Swiss Franc</option>
+</select>
+
+<button type="button" onclick="calculateOvertime()">Calculate Overtime Pay</button>
+
+<p id="error" role="alert"></p>
+
+<div id="results" class="result" aria-live="polite" hidden>
+
+<h3>Overtime Pay Results</h3>
+
+<p>Estimated Total Gross Pay</p>
+<p id="grossHeadline" class="headline"></p>
+
+<div class="table-wrap">
+
+<table>
+<thead>
+<tr><th>Description</th><th>Result</th></tr>
+</thead>
+
+<tbody>
+
+<tr><td>Total Hours Worked</td><td id="totalHours"></td></tr>
+<tr><td>Regular Hours</td><td id="regularHours"></td></tr>
+<tr><td>Regular Hourly Rate</td><td id="regularRate"></td></tr>
+<tr><td>Regular Pay</td><td id="regularPay"></td></tr>
+<tr><td>Overtime Hours</td><td id="overtimeHours"></td></tr>
+<tr><td>Overtime Hourly Rate</td><td id="overtimeRate"></td></tr>
+<tr><td>Overtime Pay</td><td id="overtimePay"></td></tr>
+
+<tr id="doubleHoursRow" hidden>
+<td>Second Tier Hours</td><td id="doubleHours"></td>
+</tr>
+
+<tr id="doubleRateRow" hidden>
+<td>Second Tier Hourly Rate</td><td id="doubleRate"></td>
+</tr>
+
+<tr id="doublePayRow" hidden>
+<td>Second Tier Pay</td><td id="doublePay"></td>
+</tr>
+
+<tr><td>Straight-Time Equivalent Pay</td><td id="straightPay"></td></tr>
+<tr><td>Additional Overtime Premium</td><td id="premium"></td></tr>
+<tr><td>Average Effective Hourly Pay</td><td id="averageRate"></td></tr>
+<tr><td><strong>Total Gross Pay</strong></td><td id="grossPay"></td></tr>
+
+</tbody>
+</table>
+
+</div>
+
+<h3>Earnings Breakdown</h3>
+
+<div class="bar" aria-hidden="true">
+<div id="regularBar" class="regular"></div>
+<div id="overtimeBar" class="overtime"></div>
+<div id="doubleBar" class="doubletime"></div>
+</div>
+
+<div class="legend">
+<span style="color:#1463a5">■</span> Regular Pay &nbsp;
+<span style="color:#a56810">■</span> Overtime Pay &nbsp;
+<span style="color:#27854b">■</span> Second Tier Pay
+</div>
+
+<p><small>These are estimated gross earnings before taxes and deductions. The calculator applies your selected weekly thresholds and does not determine legal overtime eligibility.</small></p>
+
+</div>
+
+</section>
+
+<section class="card">
+
+<h2>What Is Overtime Pay?</h2>
+
+<p>Overtime pay is compensation for qualifying work performed beyond an applicable working-hours threshold. It is commonly calculated by multiplying an employee's regular hourly rate by an overtime multiplier.</p>
+
+<p>Overtime requirements vary according to jurisdiction, employee classification, employment agreements and the type of work performed.</p>
+
+<h2>How to Calculate Overtime Pay</h2>
+
+<p>For a simple weekly overtime arrangement, calculate regular hours and overtime hours separately.</p>
+
+<p><strong>Regular Pay = Regular Hours × Regular Hourly Rate</strong></p>
+
+<p><strong>Overtime Rate = Regular Hourly Rate × Overtime Multiplier</strong></p>
+
+<p><strong>Overtime Pay = Overtime Hours × Overtime Rate</strong></p>
+
+<p><strong>Total Gross Pay = Regular Pay + Overtime Pay + Any Second Tier Pay</strong></p>
+
+<h2>Worked Example: Time and a Half</h2>
+
+<p>An employee earns $20 per hour and works 50 hours in one workweek. Overtime begins after 40 hours and is paid at 1.5 times the regular hourly rate.</p>
+
+<div class="table-wrap">
+<table>
+<tr><th>Description</th><th>Amount</th></tr>
+<tr><td>Regular hourly rate</td><td>$20.00</td></tr>
+<tr><td>Regular hours</td><td>40</td></tr>
+<tr><td>Regular pay</td><td>$800.00</td></tr>
+<tr><td>Overtime hours</td><td>10</td></tr>
+<tr><td>Overtime hourly rate</td><td>$30.00</td></tr>
+<tr><td>Overtime pay</td><td>$300.00</td></tr>
+<tr><td>Additional overtime premium</td><td>$100.00</td></tr>
+<tr><td><strong>Total gross pay</strong></td><td><strong>$1,100.00</strong></td></tr>
+</table>
+</div>
+
+<h2>What Is Double-Time Pay?</h2>
+
+<p>Double-time pay means compensation at twice the applicable regular hourly rate. It may apply under certain local laws, employment contracts or employer policies.</p>
+
+<p>For example, a regular hourly rate of $20 becomes $40 per hour when a double-time multiplier of 2.0 applies.</p>
+
+<p>Double-time pay is not automatically required whenever an employee works beyond a particular weekly threshold.</p>
+
+<h2>Worked Example: Two Overtime Tiers</h2>
+
+<p>Consider a hypothetical employer policy with a regular hourly rate of $25, time-and-a-half after 40 weekly hours and double-time after 60 weekly hours. The employee works 65 hours.</p>
+
+<div class="table-wrap">
+<table>
+<tr><th>Description</th><th>Amount</th></tr>
+<tr><td>Regular hours</td><td>40</td></tr>
+<tr><td>Regular pay</td><td>$1,000.00</td></tr>
+<tr><td>First tier overtime hours</td><td>20</td></tr>
+<tr><td>First tier overtime rate</td><td>$37.50</td></tr>
+<tr><td>First tier overtime pay</td><td>$750.00</td></tr>
+<tr><td>Second tier hours</td><td>5</td></tr>
+<tr><td>Second tier hourly rate</td><td>$50.00</td></tr>
+<tr><td>Second tier pay</td><td>$250.00</td></tr>
+<tr><td><strong>Total gross pay</strong></td><td><strong>$2,000.00</strong></td></tr>
+</table>
+</div>
+
+<p>The second overtime tier replaces the first-tier rate for hours above the second threshold. The same hours are not counted twice.</p>
+
+<h2>Common Overtime Multipliers</h2>
+
+<div class="table-wrap">
+<table>
+<tr><th>Multiplier</th><th>Description</th><th>Rate at $20 per Hour</th></tr>
+<tr><td>1.0</td><td>Straight time</td><td>$20.00</td></tr>
+<tr><td>1.25</td><td>25% premium</td><td>$25.00</td></tr>
+<tr><td>1.5</td><td>Time and a half</td><td>$30.00</td></tr>
+<tr><td>1.75</td><td>75% premium</td><td>$35.00</td></tr>
+<tr><td>2.0</td><td>Double time</td><td>$40.00</td></tr>
+<tr><td>2.5</td><td>Two and a half times</td><td>$50.00</td></tr>
+<tr><td>3.0</td><td>Triple time</td><td>$60.00</td></tr>
+</table>
+</div>
+
+<p>These multipliers illustrate mathematical pay arrangements. They are not a list of legally permitted rates for every employee or jurisdiction.</p>
+
+<h2>Understanding the Overtime Premium</h2>
+
+<p>Overtime pay includes both the underlying straight-time compensation and the additional premium.</p>
+
+<p>For an employee earning $20 per hour with a 1.5 overtime multiplier, the overtime hourly rate is $30. Of that amount, $20 represents straight-time compensation and $10 represents the additional overtime premium.</p>
+
+<p>Ten overtime hours therefore generate $300 in total overtime pay, including $100 in additional premium pay.</p>
+
+<h2>Overtime Rules in the United States</h2>
+
+<p>Under the general federal Fair Labor Standards Act overtime rule, covered nonexempt employees must receive overtime compensation of at least one and one-half times their regular rate for hours worked beyond 40 in a workweek.</p>
+
+<p>Exceptions, special arrangements and additional state requirements may apply. The legally defined regular rate may include certain bonuses, commissions and other compensation beyond the employee's stated base hourly wage.</p>
+
+<p>This calculator does not determine employee exemption status, calculate legally required regular-rate adjustments or evaluate state-specific daily overtime requirements.</p>
+
+<p>For official information, consult the <a href="https://www.dol.gov/agencies/whd/overtime">United States Department of Labor overtime guidance</a> and the applicable state labor authority.</p>
+
+<h2>Gross Pay Versus Net Pay</h2>
+
+<p>Gross pay is the amount earned before payroll deductions. Net pay is the amount received after applicable taxes, insurance contributions, retirement deductions and other withholdings.</p>
+
+<p>This calculator estimates gross pay only. It does not calculate income tax, payroll tax or take-home pay.</p>
+
+<h2>Practical Uses</h2>
+
+<ul>
+<li>Estimating weekly earnings before payday.</li>
+<li>Comparing regular and overtime compensation.</li>
+<li>Understanding additional overtime premiums.</li>
+<li>Planning staffing and labor budgets.</li>
+<li>Checking basic timesheet calculations.</li>
+<li>Comparing hypothetical overtime arrangements.</li>
+</ul>
+
+<h2>Tips for Accurate Calculations</h2>
+
+<ul>
+<li>Use the applicable regular hourly rate.</li>
+<li>Enter compensable hours worked during one workweek.</li>
+<li>Confirm the applicable overtime threshold and multiplier.</li>
+<li>Convert hours and minutes into decimal hours before entering them.</li>
+<li>Calculate separate workweeks individually.</li>
+<li>Check whether daily overtime, bonuses or shift differentials require additional calculations.</li>
+</ul>
+
+<p>For help converting hours and minutes, use our <a href="/time-duration-calculator.html">Time Duration Calculator</a>.</p>
+
+<h2>Frequently Asked Questions</h2>
+
+<h3>How much is time and a half for $15 an hour?</h3>
+
+<p>Multiply $15 by 1.5. The overtime rate is $22.50 per hour.</p>
+
+<h3>How much is double time for $25 an hour?</h3>
+
+<p>Multiply $25 by 2. The double-time rate is $50 per hour.</p>
+
+<h3>How much will I earn working 45 hours at $20 per hour?</h3>
+
+<p>Assuming overtime begins after 40 hours and is paid at 1.5 times the regular rate, regular pay is $800 and overtime pay is $150. Total gross pay is $950.</p>
+
+<h3>Is overtime always paid after 40 hours?</h3>
+
+<p>No. The applicable threshold depends on the jurisdiction, employee classification and employment arrangement. Some jurisdictions also require daily overtime calculations.</p>
+
+<h3>Can I calculate overtime for two weeks together?</h3>
+
+<p>For weekly overtime arrangements, calculate each workweek separately and add the resulting gross earnings. Combining two weeks may produce incorrect overtime amounts.</p>
+
+<h3>How do I enter 45 hours and 30 minutes?</h3>
+
+<p>Enter 45.50 hours. Thirty minutes equals one-half of an hour.</p>
+
+<h3>Does this calculator deduct taxes?</h3>
+
+<p>No. All results represent estimated gross earnings before taxes and other deductions.</p>
+
+<h3>Does changing the currency convert my earnings?</h3>
+
+<p>No. The currency setting changes the displayed currency only. It does not perform exchange-rate conversions.</p>
+
+<h3>Can employers use this calculator for official payroll?</h3>
+
+<p>It can assist with basic mathematical estimates. Official payroll must also account for applicable employment laws, compensable time, regular-rate requirements, deductions and other compensation.</p>
+
+<h2>Related Calculators</h2>
+
+<p>
+<a href="/salary-calculator.html">Salary Calculator</a> |
+<a href="/time-duration-calculator.html">Time Duration Calculator</a> |
+<a href="/percentage-calculator.html">Percentage Calculator</a> |
+<a href="/currency-converter.html">Currency Converter</a> |
+<a href="/">Browse All Calculators</a>
+</p>
+
+<p><small>This calculator is provided for educational and general planning purposes. It is not a substitute for professional payroll or legal advice.</small></p>
+
+</section>
+
+</main>
+
+<footer>
+<p>© 2026 Calculate All Things</p>
+<a href="/">Home</a>
+</footer>
+
+<script>
+
+const get = id => document.getElementById(id);
+
+function updateDoubleTime(){
+
+const enabled = get("doubleEnabled").value === "yes";
+
+get("doubleFields").hidden = !enabled;
+get("results").hidden = true;
+get("error").textContent = "";
+
+}
+
+function readNumber(id){
+
+const value = get(id).value.trim();
+
+return value === "" ? NaN : Number(value);
+
+}
+
+function calculateOvertime(){
+
+get("error").textContent = "";
+get("results").hidden = true;
+
+const rate = readNumber("rate");
+const hours = readNumber("hours");
+const threshold = readNumber("threshold");
+const multiplier = readNumber("multiplier");
+
+const doubleEnabled =
+get("doubleEnabled").value === "yes";
+
+const doubleThreshold = readNumber("doubleThreshold");
+const doubleMultiplier = readNumber("doubleMultiplier");
+
+if(!Number.isFinite(rate) || rate < 0 ||
+!Number.isFinite(hours) || hours < 0 || hours > 168 ||
+!Number.isFinite(threshold) || threshold < 0 || threshold > 168 ||
+!Number.isFinite(multiplier) || multiplier < 1 || multiplier > 100){
+
+get("error").textContent =
+"Enter a valid hourly rate, weekly hours from 0 to 168, regular hours threshold and overtime multiplier from 1 to 100.";
+
+return;
+
+}
+
+if(doubleEnabled &&
+(!Number.isFinite(doubleThreshold) ||
+doubleThreshold <= threshold ||
+doubleThreshold > 168 ||
+!Number.isFinite(doubleMultiplier) ||
+doubleMultiplier < multiplier ||
+doubleMultiplier > 100)){
+
+get("error").textContent =
+"The second threshold must exceed the regular hours threshold and cannot exceed 168 hours. Its multiplier must be at least the first overtime multiplier and no greater than 100.";
+
+return;
+
+}
+
+const regularHours = Math.min(hours,threshold);
+
+const doubleHours = doubleEnabled ?
+Math.max(0,hours-doubleThreshold) : 0;
+
+const overtimeHours =
+Math.max(0,hours-regularHours-doubleHours);
+
+const overtimeRate = rate * multiplier;
+
+const doubleRate = doubleEnabled ?
+rate * doubleMultiplier : 0;
+
+const regularPay = regularHours * rate;
+const overtimePay = overtimeHours * overtimeRate;
+const doublePay = doubleHours * doubleRate;
+
+const grossPay = regularPay + overtimePay + doublePay;
+
+const straightPay = hours * rate;
+
+const premium =
+overtimeHours * rate * (multiplier-1) +
+(doubleEnabled ?
+doubleHours * rate * (doubleMultiplier-1) : 0);
+
+const averageRate = hours > 0 ?
+grossPay / hours : 0;
+
+if(![grossPay,straightPay,premium,averageRate,
+overtimeRate,doubleRate].every(Number.isFinite)){
+
+get("error").textContent =
+"The entered values produce a result that is too large.";
+
+return;
+
+}
+
+const formatter = new Intl.NumberFormat("en-US",{
+style:"currency",
+currency:get("currency").value
+});
+
+const money = value => formatter.format(value);
+
+const number = value =>
+value.toLocaleString("en-US",{
+maximumFractionDigits:4
+});
+
+get("grossHeadline").textContent = money(grossPay);
+
+get("totalHours").textContent = number(hours);
+get("regularHours").textContent = number(regularHours);
+get("regularRate").textContent = money(rate);
+get("regularPay").textContent = money(regularPay);
+
+get("overtimeHours").textContent = number(overtimeHours);
+get("overtimeRate").textContent = money(overtimeRate);
+get("overtimePay").textContent = money(overtimePay);
+
+get("doubleHoursRow").hidden = !doubleEnabled;
+get("doubleRateRow").hidden = !doubleEnabled;
+get("doublePayRow").hidden = !doubleEnabled;
+
+get("doubleHours").textContent = number(doubleHours);
+get("doubleRate").textContent = money(doubleRate);
+get("doublePay").textContent = money(doublePay);
+
+get("straightPay").textContent = money(straightPay);
+get("premium").textContent = money(premium);
+
+get("averageRate").textContent =
+hours > 0 ? money(averageRate) : "Not applicable";
+
+get("grossPay").textContent = money(grossPay);
+
+get("regularBar").style.width =
+(grossPay > 0 ? regularPay/grossPay*100 : 0) + "%";
+
+get("overtimeBar").style.width =
+(grossPay > 0 ? overtimePay/grossPay*100 : 0) + "%";
+
+get("doubleBar").style.width =
+(grossPay > 0 ? doublePay/grossPay*100 : 0) + "%";
+
+get("results").hidden = false;
+
+}
+
+updateDoubleTime();
+calculateOvertime();
+
+</script>
+
+</body>
+</html>
