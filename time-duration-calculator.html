@@ -1,0 +1,645 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Time Duration Calculator – Hours, Minutes and Work Time | Calculate All Things</title>
+<meta name="description" content="Calculate elapsed time between two times or dates, overnight shifts, working hours, unpaid breaks, decimal hours and estimated gross pay.">
+<link rel="canonical" href="https://calculateallthings.com/time-duration-calculator.html">
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f7fb;color:#193047;line-height:1.7}
+header{background:#123c69;color:white;text-align:center;padding:25px}
+header h1{margin:0}
+nav{background:white;text-align:center;padding:15px;border-bottom:1px solid #ddd}
+nav a{color:#145b9b;margin:8px;text-decoration:none}
+main{max-width:900px;margin:25px auto;padding:0 15px}
+.card{background:white;border-radius:12px;padding:25px;margin-bottom:22px;box-shadow:0 3px 15px #123c6915}
+h2,h3{color:#123c69}
+label{display:block;font-weight:bold;margin-top:15px}
+input,select{width:100%;padding:12px;border:1px solid #aebfcd;border-radius:7px;font-size:16px}
+button{background:#1463a5;color:white;border:0;border-radius:8px;padding:14px;font-size:17px;cursor:pointer;width:100%;margin-top:20px}
+button:hover{background:#123c69}
+table{width:100%;border-collapse:collapse}
+td,th{padding:12px;text-align:left;border-bottom:1px solid #ddd}
+th{background:#123c69;color:white}
+.result{background:#eaf5ff;padding:18px;margin-top:20px;border-radius:10px}
+footer{text-align:center;padding:25px;color:#526779}
+a{color:#145b9b}
+#error{color:#b00020}
+.headline{font-size:26px;font-weight:bold;color:#123c69}
+.table-wrap{overflow-x:auto}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+[hidden]{display:none!important}
+@media(max-width:600px){
+.fields{grid-template-columns:1fr}
+.card{padding:16px}
+td,th{padding:9px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>Time Duration Calculator</h1>
+<p>Calculate All Things</p>
+</header>
+
+<nav>
+<a href="/">Home</a>
+<a href="/salary-calculator.html">Salary</a>
+<a href="/age-calculator.html">Age</a>
+<a href="/percentage-calculator.html">Percentage</a>
+<a href="/unit-price-calculator.html">Unit Price</a>
+</nav>
+
+<main>
+
+<section class="card">
+
+<h2>Calculate Time Between Two Times</h2>
+
+<p>Calculate elapsed hours and minutes, overnight shifts, working time after unpaid breaks and estimated gross earnings.</p>
+
+<label for="mode">Calculation Type</label>
+<select id="mode" onchange="updateMode()">
+<option value="time">Time Between Two Times</option>
+<option value="date">Time Between Two Dates and Times</option>
+</select>
+
+<div id="dateFields" class="fields" hidden>
+
+<div>
+<label for="startDate">Start Date</label>
+<input id="startDate" type="date">
+</div>
+
+<div>
+<label for="endDate">End Date</label>
+<input id="endDate" type="date">
+</div>
+
+</div>
+
+<div class="fields">
+
+<div>
+<label for="startTime">Start Time</label>
+<input id="startTime" type="time" value="08:00">
+</div>
+
+<div>
+<label for="endTime">End Time</label>
+<input id="endTime" type="time" value="17:00">
+</div>
+
+</div>
+
+<div id="overnightField">
+
+<label for="overnight">End Time Occurs On</label>
+<select id="overnight">
+<option value="auto">Automatic — Next Day if Earlier</option>
+<option value="same">Same Day</option>
+<option value="next">Following Day</option>
+</select>
+
+</div>
+
+<div class="fields">
+
+<div>
+<label for="breakHours">Unpaid Break Hours</label>
+<input id="breakHours" type="number" min="0" step="1" value="0">
+</div>
+
+<div>
+<label for="breakMinutes">Unpaid Break Minutes</label>
+<input id="breakMinutes" type="number" min="0" max="59" step="1" value="30">
+</div>
+
+</div>
+
+<label for="rate">Hourly Pay Rate (Optional)</label>
+<input id="rate" type="number" min="0" step="0.01" placeholder="Enter hourly pay">
+
+<label for="currency">Currency</label>
+<select id="currency">
+<option value="USD">USD — US Dollar</option>
+<option value="GBP">GBP — British Pound</option>
+<option value="EUR">EUR — Euro</option>
+<option value="CAD">CAD — Canadian Dollar</option>
+<option value="AUD">AUD — Australian Dollar</option>
+<option value="NGN">NGN — Nigerian Naira</option>
+<option value="INR">INR — Indian Rupee</option>
+<option value="JPY">JPY — Japanese Yen</option>
+<option value="ZAR">ZAR — South African Rand</option>
+<option value="CHF">CHF — Swiss Franc</option>
+</select>
+
+<button type="button" onclick="calculateDuration()">Calculate Time Duration</button>
+
+<p id="error" role="alert"></p>
+
+<div id="results" class="result" aria-live="polite" hidden>
+
+<h3>Time Duration Results</h3>
+
+<p id="headline" class="headline"></p>
+
+<div class="table-wrap">
+
+<table>
+<thead>
+<tr><th>Description</th><th>Result</th></tr>
+</thead>
+
+<tbody>
+<tr><td>Start</td><td id="startResult"></td></tr>
+<tr><td>End</td><td id="endResult"></td></tr>
+<tr><td>Total Elapsed Time</td><td id="elapsed"></td></tr>
+<tr><td>Total Elapsed Minutes</td><td id="elapsedMinutes"></td></tr>
+<tr><td>Unpaid Break Time</td><td id="breakResult"></td></tr>
+<tr><td><strong>Net Working Time</strong></td><td id="netTime"></td></tr>
+<tr><td>Net Working Minutes</td><td id="netMinutes"></td></tr>
+<tr><td>Net Working Seconds</td><td id="netSeconds"></td></tr>
+<tr><td>Decimal Working Hours</td><td id="decimalHours"></td></tr>
+<tr><td>Net Time in 24-Hour Days</td><td id="days"></td></tr>
+<tr id="payRow" hidden>
+<td>Estimated Gross Pay</td>
+<td id="grossPay"></td>
+</tr>
+</tbody>
+
+</table>
+
+</div>
+
+<p><small>Calculations use clock time without daylight-saving or time-zone adjustments. Estimated pay uses a single hourly rate and excludes overtime premiums, taxes and deductions.</small></p>
+
+</div>
+
+</section>
+
+<section class="card">
+
+<h2>What Is Time Duration?</h2>
+
+<p>Time duration is the amount of time that passes between a starting point and an ending point. It can be expressed in days, hours, minutes or seconds.</p>
+
+<p>Time duration calculations are useful for employee timesheets, appointments, travel planning, project management, study sessions and everyday scheduling.</p>
+
+<h2>How to Calculate Time Duration</h2>
+
+<p>Convert the start and end times into minutes after midnight, subtract the starting value from the ending value, and convert the difference into hours and minutes.</p>
+
+<p><strong>Elapsed Time = End Time − Start Time</strong></p>
+
+<p><strong>Net Working Time = Elapsed Time − Unpaid Breaks</strong></p>
+
+<p><strong>Decimal Hours = Total Working Minutes ÷ 60</strong></p>
+
+<h2>Worked Example: Standard Work Shift</h2>
+
+<p>An employee starts work at 8:00 AM and finishes at 5:00 PM, with a 30-minute unpaid lunch break.</p>
+
+<div class="table-wrap">
+<table>
+<tr><th>Description</th><th>Result</th></tr>
+<tr><td>Start time</td><td>8:00 AM</td></tr>
+<tr><td>End time</td><td>5:00 PM</td></tr>
+<tr><td>Total elapsed time</td><td>9 hours</td></tr>
+<tr><td>Unpaid break</td><td>30 minutes</td></tr>
+<tr><td>Net working time</td><td>8 hours 30 minutes</td></tr>
+<tr><td>Net working minutes</td><td>510 minutes</td></tr>
+<tr><td>Decimal working hours</td><td>8.50 hours</td></tr>
+</table>
+</div>
+
+<h2>Worked Example: Overnight Shift</h2>
+
+<p>An employee begins work at 10:00 PM and finishes at 6:00 AM the following morning, with a 45-minute unpaid break.</p>
+
+<div class="table-wrap">
+<table>
+<tr><th>Description</th><th>Result</th></tr>
+<tr><td>Start time</td><td>10:00 PM</td></tr>
+<tr><td>End time</td><td>6:00 AM the following day</td></tr>
+<tr><td>Total elapsed time</td><td>8 hours</td></tr>
+<tr><td>Unpaid break</td><td>45 minutes</td></tr>
+<tr><td>Net working time</td><td>7 hours 15 minutes</td></tr>
+<tr><td>Decimal working hours</td><td>7.25 hours</td></tr>
+</table>
+</div>
+
+<p>When the ending time is earlier than the starting time, the automatic setting assumes the ending time occurs the following day.</p>
+
+<h2>Worked Example: Multiple Days</h2>
+
+<p>Suppose a project begins on January 10 at 8:00 AM and ends on January 12 at 2:30 PM.</p>
+
+<div class="table-wrap">
+<table>
+<tr><th>Description</th><th>Result</th></tr>
+<tr><td>Complete days</td><td>2 days</td></tr>
+<tr><td>Additional time</td><td>6 hours 30 minutes</td></tr>
+<tr><td>Total elapsed hours</td><td>54.50 hours</td></tr>
+<tr><td>Total elapsed minutes</td><td>3,270 minutes</td></tr>
+</table>
+</div>
+
+<p>This example assumes each calendar day contains 24 hours. It does not account for daylight-saving transitions.</p>
+
+<h2>Converting Minutes to Decimal Hours</h2>
+
+<p>Decimal hours are frequently used in payroll and timekeeping systems. Divide the number of minutes by 60 to obtain the decimal portion of an hour.</p>
+
+<div class="table-wrap">
+<table>
+<tr><th>Minutes</th><th>Decimal Hours</th></tr>
+<tr><td>5</td><td>0.0833</td></tr>
+<tr><td>10</td><td>0.1667</td></tr>
+<tr><td>15</td><td>0.25</td></tr>
+<tr><td>20</td><td>0.3333</td></tr>
+<tr><td>25</td><td>0.4167</td></tr>
+<tr><td>30</td><td>0.50</td></tr>
+<tr><td>35</td><td>0.5833</td></tr>
+<tr><td>40</td><td>0.6667</td></tr>
+<tr><td>45</td><td>0.75</td></tr>
+<tr><td>50</td><td>0.8333</td></tr>
+<tr><td>55</td><td>0.9167</td></tr>
+<tr><td>60</td><td>1.00</td></tr>
+</table>
+</div>
+
+<p>For example, 8 hours and 45 minutes equals 8.75 decimal hours, not 8.45 hours.</p>
+
+<h2>Calculating Estimated Gross Pay</h2>
+
+<p>Gross pay is earnings before taxes, insurance contributions and other payroll deductions.</p>
+
+<p><strong>Estimated Gross Pay = Net Working Hours × Hourly Pay Rate</strong></p>
+
+<p>For an employee who works 8 hours and 30 minutes at $15 per hour:</p>
+
+<div class="table-wrap">
+<table>
+<tr><th>Description</th><th>Amount</th></tr>
+<tr><td>Net working time</td><td>8 hours 30 minutes</td></tr>
+<tr><td>Decimal hours</td><td>8.50</td></tr>
+<tr><td>Hourly rate</td><td>$15.00</td></tr>
+<tr><td>Estimated gross pay</td><td>$127.50</td></tr>
+</table>
+</div>
+
+<p>This calculation uses a single hourly rate. Actual payroll may require overtime premiums, paid breaks, shift differentials or other adjustments.</p>
+
+<h2>Common Time Conversions</h2>
+
+<div class="table-wrap">
+<table>
+<tr><th>Time Unit</th><th>Equivalent</th></tr>
+<tr><td>1 minute</td><td>60 seconds</td></tr>
+<tr><td>1 hour</td><td>60 minutes</td></tr>
+<tr><td>1 hour</td><td>3,600 seconds</td></tr>
+<tr><td>1 standard 24-hour day</td><td>24 hours</td></tr>
+<tr><td>1 standard 24-hour day</td><td>1,440 minutes</td></tr>
+<tr><td>1 week of seven 24-hour days</td><td>168 hours</td></tr>
+</table>
+</div>
+
+<h2>Practical Applications</h2>
+
+<ul>
+<li>Calculating employee working hours.</li>
+<li>Preparing daily timesheets.</li>
+<li>Estimating straight-time hourly earnings.</li>
+<li>Calculating overnight work shifts.</li>
+<li>Measuring appointment durations.</li>
+<li>Tracking study and exercise sessions.</li>
+<li>Estimating project completion times.</li>
+<li>Calculating elapsed time across multiple dates.</li>
+</ul>
+
+<h2>Tips for Accurate Time Calculations</h2>
+
+<ul>
+<li>Check whether the ending time occurs on the same day or the following day.</li>
+<li>Subtract only breaks that should be excluded from working time.</li>
+<li>Use the date-and-time mode for periods longer than a single overnight shift.</li>
+<li>Keep decimal hours separate from hours-and-minutes notation.</li>
+<li>Avoid rounding intermediate values before calculating pay.</li>
+<li>Account separately for daylight-saving changes and different time zones.</li>
+</ul>
+
+<h2>Frequently Asked Questions</h2>
+
+<h3>How many hours are there between 8 AM and 5 PM?</h3>
+
+<p>There are nine elapsed hours. Subtract any unpaid breaks to calculate net working time.</p>
+
+<h3>How do I calculate an overnight shift?</h3>
+
+<p>Enter the starting and ending times and select the automatic or following-day option. For example, 10 PM to 6 AM the next day equals eight hours.</p>
+
+<h3>How do I calculate a full 24-hour period?</h3>
+
+<p>Enter identical starting and ending times and select Following Day. The automatic setting treats identical times as zero elapsed hours.</p>
+
+<h3>How do I convert 7 hours and 30 minutes to decimal hours?</h3>
+
+<p>Divide 30 by 60 and add the result to seven. The answer is 7.50 decimal hours.</p>
+
+<h3>Can I subtract multiple breaks?</h3>
+
+<p>Yes. Add all unpaid break durations together and enter their combined hours and minutes.</p>
+
+<h3>Does this calculator calculate overtime?</h3>
+
+<p>No. Estimated gross pay is calculated using one hourly rate. Overtime eligibility and premium rates must be calculated separately under applicable rules.</p>
+
+<h3>Does this calculator account for daylight-saving time?</h3>
+
+<p>No. It calculates differences between entered clock times using fixed 24-hour days. Actual elapsed time may differ during daylight-saving transitions or when traveling across time zones.</p>
+
+<h3>Can I use this calculator for payroll?</h3>
+
+<p>It can assist with basic time calculations and estimated straight-time earnings. Official payroll calculations should also account for applicable wage laws, compensable time, overtime and deductions.</p>
+
+<h2>Related Calculators</h2>
+
+<p>
+<a href="/salary-calculator.html">Salary Calculator</a> |
+<a href="/age-calculator.html">Age Calculator</a> |
+<a href="/percentage-calculator.html">Percentage Calculator</a> |
+<a href="/unit-price-calculator.html">Unit Price Calculator</a> |
+<a href="/">Browse All Calculators</a>
+</p>
+
+<p><small>This calculator provides mathematical time estimates for general educational and planning purposes. It is not a complete payroll or legal compliance system.</small></p>
+
+</section>
+
+</main>
+
+<footer>
+<p>© 2026 Calculate All Things</p>
+<a href="/">Home</a>
+</footer>
+
+<script>
+
+const get = id => document.getElementById(id);
+
+function updateMode(){
+
+const dateMode = get("mode").value === "date";
+
+get("dateFields").hidden = !dateMode;
+get("overnightField").hidden = dateMode;
+get("results").hidden = true;
+get("error").textContent = "";
+
+}
+
+function timeToMinutes(value){
+
+if(!/^\d{2}:\d{2}$/.test(value)){
+return NaN;
+}
+
+const parts = value.split(":").map(Number);
+
+if(parts[0] > 23 || parts[1] > 59){
+return NaN;
+}
+
+return parts[0] * 60 + parts[1];
+
+}
+
+function dateTimeMinutes(date,time){
+
+if(!date || !time){
+return NaN;
+}
+
+const timestamp = Date.parse(date + "T" + time + ":00Z");
+
+return timestamp / 60000;
+
+}
+
+function formatDuration(minutes){
+
+const hours = Math.floor(minutes / 60);
+const remaining = minutes % 60;
+
+return hours + " hour" +
+(hours === 1 ? "" : "s") +
+" " + remaining + " minute" +
+(remaining === 1 ? "" : "s");
+
+}
+
+function calculateDuration(){
+
+get("error").textContent = "";
+get("results").hidden = true;
+
+const mode = get("mode").value;
+
+const startTime = get("startTime").value;
+const endTime = get("endTime").value;
+
+const startMinutes = timeToMinutes(startTime);
+const endMinutes = timeToMinutes(endTime);
+
+const breakHours = Number(get("breakHours").value);
+const breakMinutes = Number(get("breakMinutes").value);
+
+const rateText = get("rate").value.trim();
+const rate = Number(rateText);
+
+if(!Number.isFinite(startMinutes) ||
+!Number.isFinite(endMinutes)){
+
+get("error").textContent =
+"Please enter valid start and end times.";
+return;
+
+}
+
+if(get("breakHours").value.trim() === "" ||
+get("breakMinutes").value.trim() === "" ||
+!Number.isSafeInteger(breakHours) ||
+!Number.isInteger(breakMinutes) ||
+breakHours < 0 ||
+breakMinutes < 0 ||
+breakMinutes > 59){
+
+get("error").textContent =
+"Enter valid unpaid break hours and minutes between 0 and 59.";
+return;
+
+}
+
+if(rateText !== "" &&
+(!Number.isFinite(rate) || rate < 0)){
+
+get("error").textContent =
+"Enter a valid nonnegative hourly pay rate.";
+return;
+
+}
+
+let elapsed;
+let startLabel = startTime;
+let endLabel = endTime;
+
+if(mode === "date"){
+
+const startDate = get("startDate").value;
+const endDate = get("endDate").value;
+
+const start = dateTimeMinutes(startDate,startTime);
+const end = dateTimeMinutes(endDate,endTime);
+
+if(!Number.isFinite(start) ||
+!Number.isFinite(end)){
+
+get("error").textContent =
+"Please enter valid start and end dates.";
+return;
+
+}
+
+elapsed = end - start;
+
+startLabel = startDate + " " + startTime;
+endLabel = endDate + " " + endTime;
+
+}else{
+
+const overnight = get("overnight").value;
+
+elapsed = endMinutes - startMinutes;
+
+if(overnight === "next" ||
+(overnight === "auto" && elapsed < 0)){
+
+elapsed += 1440;
+endLabel += " (following day)";
+
+}
+
+}
+
+if(elapsed < 0){
+
+get("error").textContent =
+"End time cannot occur before start time. Check your dates or overnight setting.";
+return;
+
+}
+
+const totalBreak = breakHours * 60 + breakMinutes;
+
+if(!Number.isSafeInteger(totalBreak) ||
+totalBreak > elapsed){
+
+get("error").textContent =
+"Unpaid breaks cannot exceed total elapsed time.";
+return;
+
+}
+
+const net = elapsed - totalBreak;
+
+const decimal = net / 60;
+const grossPay = decimal * rate;
+
+if(rateText !== "" && !Number.isFinite(grossPay)){
+
+get("error").textContent =
+"The hourly rate produces a result that is too large.";
+return;
+
+}
+
+const number = value =>
+value.toLocaleString("en-US",{
+maximumFractionDigits:4
+});
+
+get("headline").textContent =
+"Net working time: " + formatDuration(net);
+
+get("startResult").textContent = startLabel;
+get("endResult").textContent = endLabel;
+
+get("elapsed").textContent =
+formatDuration(elapsed);
+
+get("elapsedMinutes").textContent =
+number(elapsed) + " minutes";
+
+get("breakResult").textContent =
+formatDuration(totalBreak);
+
+get("netTime").textContent =
+formatDuration(net);
+
+get("netMinutes").textContent =
+number(net) + " minutes";
+
+get("netSeconds").textContent =
+number(net * 60) + " seconds";
+
+get("decimalHours").textContent =
+decimal.toLocaleString("en-US",{
+minimumFractionDigits:2,
+maximumFractionDigits:4
+}) + " hours";
+
+get("days").textContent =
+number(net / 1440) + " days";
+
+get("payRow").hidden = rateText === "";
+
+if(rateText !== ""){
+
+const formatter = new Intl.NumberFormat("en-US",{
+style:"currency",
+currency:get("currency").value
+});
+
+get("grossPay").textContent =
+formatter.format(grossPay);
+
+}
+
+get("results").hidden = false;
+
+}
+
+const today = new Date();
+
+const localDate =
+today.getFullYear() + "-" +
+String(today.getMonth()+1).padStart(2,"0") + "-" +
+String(today.getDate()).padStart(2,"0");
+
+get("startDate").value = localDate;
+get("endDate").value = localDate;
+
+updateMode();
+calculateDuration();
+
+</script>
+
+</body>
+</html>
