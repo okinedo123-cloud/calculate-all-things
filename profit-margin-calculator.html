@@ -1,0 +1,754 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Profit Margin Calculator – Gross Profit, Markup and Selling Price | Calculate All Things</title>
+<meta name="description" content="Calculate gross profit, profit margin, markup percentage, target selling price and maximum allowable cost. Free business profitability calculator with examples and formulas.">
+<link rel="canonical" href="https://calculateallthings.com/profit-margin-calculator.html">
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f7fb;color:#193047;line-height:1.7}
+header{background:#123c69;color:white;text-align:center;padding:25px}
+header h1{margin:0}
+nav{background:white;text-align:center;padding:15px;border-bottom:1px solid #ddd}
+nav a{color:#145b9b;margin:8px;text-decoration:none}
+main{max-width:900px;margin:25px auto;padding:0 15px}
+.card{background:white;border-radius:12px;padding:25px;margin-bottom:22px;box-shadow:0 3px 15px #123c6915}
+h2,h3{color:#123c69}
+label{display:block;font-weight:bold;margin-top:15px}
+input,select{width:100%;padding:12px;border:1px solid #aebfcd;border-radius:7px;font-size:16px}
+button{background:#1463a5;color:white;border:0;border-radius:8px;padding:14px;font-size:17px;cursor:pointer;width:100%;margin-top:20px}
+button:hover{background:#123c69}
+table{width:100%;border-collapse:collapse}
+td,th{padding:12px;text-align:left;border-bottom:1px solid #ddd}
+th{background:#123c69;color:white}
+.result{background:#eaf5ff;padding:18px;margin-top:20px;border-radius:10px}
+footer{text-align:center;padding:25px;color:#526779}
+a{color:#145b9b}
+#error{color:#b00020}
+.headline{font-size:28px;font-weight:bold;color:#123c69}
+.table-wrap{overflow-x:auto}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.bar{display:flex;height:24px;border-radius:6px;overflow:hidden;background:#ddd}
+.cost{background:#1463a5}
+.profit{background:#27854b}
+.legend{font-size:14px;margin-top:12px}
+[hidden]{display:none!important}
+@media(max-width:600px){
+.fields{grid-template-columns:1fr}
+.card{padding:16px}
+td,th{padding:9px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>Profit Margin Calculator</h1>
+<p>Calculate All Things</p>
+</header>
+
+<nav>
+<a href="/">Home</a>
+<a href="/percentage-calculator.html">Percentage</a>
+<a href="/discount-calculator.html">Discount</a>
+<a href="/unit-price-calculator.html">Unit Price</a>
+<a href="/sales-tax-calculator.html">Sales Tax</a>
+</nav>
+
+<main>
+
+<section class="card">
+
+<h2>Calculate Profit, Margin and Markup</h2>
+
+<p>Determine how much profit a product generates, calculate selling prices for target profit margins and estimate profitability across multiple units.</p>
+
+<label for="mode">Calculation Type</label>
+
+<select id="mode" onchange="updateMode()">
+<option value="profit">Calculate Profit, Margin and Markup</option>
+<option value="margin">Calculate Selling Price from Target Margin</option>
+<option value="markup">Calculate Selling Price from Target Markup</option>
+<option value="cost">Calculate Maximum Cost from Target Margin</option>
+<option value="target">Calculate Selling Price from Target Profit</option>
+</select>
+
+<div id="costField">
+<label for="cost">Cost Price per Unit</label>
+<input id="cost" type="number" min="0" step="0.01" value="60">
+</div>
+
+<div id="priceField">
+<label for="price">Selling Price per Unit</label>
+<input id="price" type="number" min="0" step="0.01" value="100">
+</div>
+
+<div id="marginField" hidden>
+<label for="margin">Target Profit Margin (%)</label>
+<input id="margin" type="number" min="0" step="0.01" value="40">
+</div>
+
+<div id="markupField" hidden>
+<label for="markup">Target Markup (%)</label>
+<input id="markup" type="number" min="0" step="0.01" value="50">
+</div>
+
+<div id="targetField" hidden>
+<label for="target">Target Gross Profit per Unit</label>
+<input id="target" type="number" min="0" step="0.01" value="40">
+</div>
+
+<div class="fields">
+
+<div>
+<label for="quantity">Number of Units Sold</label>
+<input id="quantity" type="number" min="1" step="1" value="100">
+</div>
+
+<div>
+<label for="expenses">Additional Operating Expenses (Total)</label>
+<input id="expenses" type="number" min="0" step="0.01" value="0">
+</div>
+
+</div>
+
+<label for="currency">Currency</label>
+
+<select id="currency">
+<option value="USD">USD — US Dollar</option>
+<option value="GBP">GBP — British Pound</option>
+<option value="EUR">EUR — Euro</option>
+<option value="CAD">CAD — Canadian Dollar</option>
+<option value="AUD">AUD — Australian Dollar</option>
+<option value="NGN">NGN — Nigerian Naira</option>
+<option value="INR">INR — Indian Rupee</option>
+<option value="JPY">JPY — Japanese Yen</option>
+<option value="ZAR">ZAR — South African Rand</option>
+<option value="CHF">CHF — Swiss Franc</option>
+</select>
+
+<button type="button" onclick="calculateProfit()">Calculate Profit Margin</button>
+
+<p id="error" role="alert"></p>
+
+<div id="results" class="result" aria-live="polite" hidden>
+
+<h3>Profit Margin Results</h3>
+
+<p id="headline" class="headline"></p>
+
+<div class="table-wrap">
+
+<table>
+
+<thead>
+<tr><th>Description</th><th>Result</th></tr>
+</thead>
+
+<tbody>
+<tr><td>Cost Price per Unit</td><td id="costResult"></td></tr>
+<tr><td>Selling Price per Unit</td><td id="priceResult"></td></tr>
+<tr><td>Gross Profit per Unit</td><td id="profitResult"></td></tr>
+<tr><td><strong>Gross Profit Margin</strong></td><td id="marginResult"></td></tr>
+<tr><td>Markup Percentage</td><td id="markupResult"></td></tr>
+<tr><td>Units Sold</td><td id="quantityResult"></td></tr>
+<tr><td>Total Sales Revenue</td><td id="revenueResult"></td></tr>
+<tr><td>Total Cost of Goods Sold</td><td id="totalCostResult"></td></tr>
+<tr><td>Total Gross Profit</td><td id="grossResult"></td></tr>
+<tr><td>Additional Operating Expenses</td><td id="expenseResult"></td></tr>
+<tr><td>Estimated Operating Profit</td><td id="operatingResult"></td></tr>
+<tr><td>Estimated Operating Margin</td><td id="operatingMarginResult"></td></tr>
+<tr><td>Units Required to Cover Entered Expenses</td><td id="breakEvenResult"></td></tr>
+</tbody>
+
+</table>
+
+</div>
+
+<div id="chartSection">
+
+<h3>Revenue Breakdown</h3>
+
+<div class="bar" aria-hidden="true">
+<div id="costBar" class="cost"></div>
+<div id="profitBar" class="profit"></div>
+</div>
+
+<div class="legend">
+<span style="color:#1463a5">■</span> Cost of Goods Sold &nbsp;
+<span style="color:#27854b">■</span> Gross Profit
+</div>
+
+</div>
+
+<p id="status"></p>
+
+<p><small>Calculated target prices are theoretical values. Currency display rounding may affect the exact margin achieved. Operating profit estimates include only the expenses entered and exclude unentered costs, interest and income taxes.</small></p>
+
+</div>
+
+</section>
+
+<section class="card">
+
+<h2>What Is Profit Margin?</h2>
+
+<p>Profit margin measures how much of a business's sales revenue remains as profit after specified costs have been deducted. It is usually expressed as a percentage.</p>
+
+<p>Gross profit margin focuses on revenue remaining after the cost of goods sold. Operating profit margin also considers operating expenses.</p>
+
+<p>Businesses use profit margins to evaluate product profitability, compare pricing strategies, manage costs and plan sustainable growth.</p>
+
+<h2>Profit Margin Formula</h2>
+
+<p><strong>Gross Profit = Sales Revenue − Cost of Goods Sold</strong></p>
+
+<p><strong>Gross Profit Margin = (Gross Profit ÷ Sales Revenue) × 100</strong></p>
+
+<p>For example, a product that sells for $100 and costs $60 generates $40 in gross profit and has a gross profit margin of 40%.</p>
+
+<h2>Worked Example: Gross Profit and Margin</h2>
+
+<p>A retailer purchases a product for $60 and sells it for $100. During the month, the retailer sells 100 units.</p>
+
+<div class="table-wrap">
+
+<table>
+<tr><th>Description</th><th>Amount</th></tr>
+<tr><td>Cost per unit</td><td>$60.00</td></tr>
+<tr><td>Selling price per unit</td><td>$100.00</td></tr>
+<tr><td>Gross profit per unit</td><td>$40.00</td></tr>
+<tr><td>Gross profit margin</td><td>40%</td></tr>
+<tr><td>Markup percentage</td><td>66.67%</td></tr>
+<tr><td>Total units sold</td><td>100</td></tr>
+<tr><td>Total sales revenue</td><td>$10,000.00</td></tr>
+<tr><td>Total cost of goods sold</td><td>$6,000.00</td></tr>
+<tr><td><strong>Total gross profit</strong></td><td><strong>$4,000.00</strong></td></tr>
+</table>
+
+</div>
+
+<h2>Profit Margin Versus Markup</h2>
+
+<p>Profit margin and markup both measure profitability, but they use different denominators.</p>
+
+<p>Profit margin measures profit as a percentage of selling price. Markup measures profit as a percentage of cost price.</p>
+
+<p><strong>Markup Percentage = (Gross Profit ÷ Cost Price) × 100</strong></p>
+
+<div class="table-wrap">
+
+<table>
+<tr><th>Description</th><th>Profit Margin</th><th>Markup</th></tr>
+<tr><td>Cost price</td><td>$80</td><td>$80</td></tr>
+<tr><td>Selling price</td><td>$100</td><td>$100</td></tr>
+<tr><td>Gross profit</td><td>$20</td><td>$20</td></tr>
+<tr><td>Calculation</td><td>20 ÷ 100</td><td>20 ÷ 80</td></tr>
+<tr><td>Percentage</td><td>20%</td><td>25%</td></tr>
+</table>
+
+</div>
+
+<p>Confusing markup with profit margin can result in incorrect selling prices and lower-than-expected profitability.</p>
+
+<h2>How to Calculate Selling Price from a Target Margin</h2>
+
+<p>When the cost price and desired gross profit margin are known, the required selling price can be calculated using the following formula:</p>
+
+<p><strong>Selling Price = Cost Price ÷ (1 − Target Margin ÷ 100)</strong></p>
+
+<p>Suppose a product costs $70 and the business wants a 30% gross profit margin.</p>
+
+<div class="table-wrap">
+
+<table>
+<tr><th>Description</th><th>Amount</th></tr>
+<tr><td>Cost price</td><td>$70.00</td></tr>
+<tr><td>Target margin</td><td>30%</td></tr>
+<tr><td>Required selling price</td><td>$100.00</td></tr>
+<tr><td>Gross profit per unit</td><td>$30.00</td></tr>
+<tr><td>Markup</td><td>42.86%</td></tr>
+</table>
+
+</div>
+
+<p>A target margin must be below 100% when using this formula. A product with positive cost cannot achieve a 100% gross margin at a finite selling price.</p>
+
+<h2>How to Calculate Selling Price from Markup</h2>
+
+<p><strong>Selling Price = Cost Price × (1 + Markup ÷ 100)</strong></p>
+
+<p>If a product costs $80 and the business applies a 25% markup, the selling price is $100. The resulting gross profit margin is 20%.</p>
+
+<h2>How to Calculate Maximum Allowable Cost</h2>
+
+<p>When the selling price is fixed, businesses can calculate the maximum product cost that permits a desired profit margin.</p>
+
+<p><strong>Maximum Cost = Selling Price × (1 − Target Margin ÷ 100)</strong></p>
+
+<p>For a product selling for $200 with a target gross margin of 35%, the maximum allowable cost is $130.</p>
+
+<h2>How to Calculate Selling Price from Target Profit</h2>
+
+<p><strong>Selling Price = Cost Price + Target Gross Profit per Unit</strong></p>
+
+<p>If a product costs $45 and the desired gross profit is $30 per unit, the selling price must be $75 before any additional taxes or pricing adjustments.</p>
+
+<h2>Profit Margin and Markup Conversion Table</h2>
+
+<div class="table-wrap">
+
+<table>
+<tr><th>Profit Margin</th><th>Equivalent Markup</th></tr>
+<tr><td>5%</td><td>5.26%</td></tr>
+<tr><td>10%</td><td>11.11%</td></tr>
+<tr><td>15%</td><td>17.65%</td></tr>
+<tr><td>20%</td><td>25.00%</td></tr>
+<tr><td>25%</td><td>33.33%</td></tr>
+<tr><td>30%</td><td>42.86%</td></tr>
+<tr><td>35%</td><td>53.85%</td></tr>
+<tr><td>40%</td><td>66.67%</td></tr>
+<tr><td>50%</td><td>100.00%</td></tr>
+<tr><td>60%</td><td>150.00%</td></tr>
+<tr><td>70%</td><td>233.33%</td></tr>
+<tr><td>75%</td><td>300.00%</td></tr>
+<tr><td>80%</td><td>400.00%</td></tr>
+<tr><td>90%</td><td>900.00%</td></tr>
+</table>
+
+</div>
+
+<h2>Gross Profit Versus Operating Profit</h2>
+
+<p>Gross profit is calculated by subtracting the cost of goods sold from sales revenue.</p>
+
+<p>Operating profit also deducts operating expenses such as rent, administrative salaries, utilities and marketing costs, provided these expenses have not already been included in the cost of goods sold.</p>
+
+<p><strong>Estimated Operating Profit = Gross Profit − Additional Operating Expenses</strong></p>
+
+<p><strong>Estimated Operating Margin = (Estimated Operating Profit ÷ Sales Revenue) × 100</strong></p>
+
+<h2>Worked Example: Operating Profit</h2>
+
+<p>A business generates $20,000 in sales revenue, incurs $12,000 in cost of goods sold and has $3,000 in additional operating expenses.</p>
+
+<div class="table-wrap">
+
+<table>
+<tr><th>Description</th><th>Amount</th></tr>
+<tr><td>Total sales revenue</td><td>$20,000</td></tr>
+<tr><td>Cost of goods sold</td><td>$12,000</td></tr>
+<tr><td>Gross profit</td><td>$8,000</td></tr>
+<tr><td>Gross profit margin</td><td>40%</td></tr>
+<tr><td>Additional operating expenses</td><td>$3,000</td></tr>
+<tr><td>Estimated operating profit</td><td>$5,000</td></tr>
+<tr><td>Estimated operating margin</td><td>25%</td></tr>
+</table>
+
+</div>
+
+<h2>Understanding Break-Even Sales Volume</h2>
+
+<p>Break-even volume estimates how many units must be sold to cover fixed expenses when each unit contributes a positive amount toward those expenses.</p>
+
+<p><strong>Break-Even Units = Fixed Expenses ÷ Contribution per Unit</strong></p>
+
+<p>Round the result upward to the next whole unit when products cannot be sold in fractions.</p>
+
+<p>For example, if the contribution per unit is $40 and fixed expenses are $2,000, the business must sell 50 units to cover those expenses.</p>
+
+<p>The expense-coverage calculation in this tool assumes the entered additional expenses are fixed and the entered unit cost includes all relevant variable costs. If other variable expenses exist, the actual break-even volume will differ.</p>
+
+<h2>What Is a Good Profit Margin?</h2>
+
+<p>There is no universal ideal profit margin. Appropriate margins depend on industry, competition, product type, operating expenses, sales volume and business strategy.</p>
+
+<p>A high-margin product may sell infrequently, while a lower-margin product may generate substantial total profit through higher sales volume.</p>
+
+<p>Businesses should evaluate both profitability percentages and actual cash earnings.</p>
+
+<h2>How Businesses Can Improve Profit Margins</h2>
+
+<ul>
+<li>Review supplier prices and purchasing arrangements.</li>
+<li>Reduce unnecessary production and distribution costs.</li>
+<li>Evaluate selling prices against customer demand.</li>
+<li>Reduce product waste and inventory losses.</li>
+<li>Review operating expenses regularly.</li>
+<li>Monitor profitability separately for different products.</li>
+<li>Account for transaction fees, returns and discounts.</li>
+</ul>
+
+<h2>Common Profit Calculation Mistakes</h2>
+
+<ul>
+<li>Confusing markup with profit margin.</li>
+<li>Ignoring shipping, packaging or other relevant product costs.</li>
+<li>Including collected sales tax as ordinary sales revenue.</li>
+<li>Failing to account for customer discounts and returns.</li>
+<li>Counting the same expense twice.</li>
+<li>Confusing gross profit with net profit.</li>
+<li>Assuming projected sales volumes are guaranteed.</li>
+</ul>
+
+<h2>Frequently Asked Questions</h2>
+
+<h3>What is the profit margin on a product that costs $50 and sells for $100?</h3>
+
+<p>The gross profit is $50, the gross profit margin is 50%, and the markup is 100%.</p>
+
+<h3>Is a 50% markup the same as a 50% profit margin?</h3>
+
+<p>No. A 50% markup corresponds to a gross profit margin of approximately 33.33%.</p>
+
+<h3>Can a profit margin be negative?</h3>
+
+<p>Yes. When costs exceed sales revenue, gross profit and gross profit margin are negative.</p>
+
+<h3>Can a markup exceed 100%?</h3>
+
+<p>Yes. A product that costs $20 and sells for $60 has a markup of 200% and a gross profit margin of approximately 66.67%.</p>
+
+<h3>What happens when the selling price is zero?</h3>
+
+<p>Profit or loss can still be calculated, but profit margin is undefined because sales revenue is zero.</p>
+
+<h3>What happens when the cost price is zero?</h3>
+
+<p>A positive selling price with zero cost produces a gross profit margin of 100%. Markup is undefined because its denominator is zero.</p>
+
+<h3>Does the calculator include taxes?</h3>
+
+<p>No. Enter sales revenue excluding sales tax collected on behalf of tax authorities. Income taxes are not automatically calculated.</p>
+
+<h3>Does changing currency convert the amounts?</h3>
+
+<p>No. The currency selector changes the displayed currency only. Use the dedicated Currency Converter for exchange-rate calculations.</p>
+
+<h3>Can I use this calculator for services?</h3>
+
+<p>Yes. Enter the direct cost of providing each service, the selling price and any additional operating expenses.</p>
+
+<h3>Does the calculator determine net profit?</h3>
+
+<p>No. It calculates gross profit and an operating profit estimate based on the expenses entered. Net profit may require further adjustments for interest, taxes and other income or expenses.</p>
+
+<h2>Related Calculators</h2>
+
+<p>
+<a href="/percentage-calculator.html">Percentage Calculator</a> |
+<a href="/discount-calculator.html">Discount Calculator</a> |
+<a href="/unit-price-calculator.html">Unit Price Calculator</a> |
+<a href="/sales-tax-calculator.html">Sales Tax Calculator</a> |
+<a href="/currency-converter.html">Currency Converter</a> |
+<a href="/">Browse All Calculators</a>
+</p>
+
+<p><small>This calculator is provided for educational and business planning purposes. Actual accounting results depend on complete and accurate financial information.</small></p>
+
+</section>
+
+</main>
+
+<footer>
+<p>© 2026 Calculate All Things</p>
+<a href="/">Home</a>
+</footer>
+
+<script>
+
+const get = id => document.getElementById(id);
+
+function readNumber(id){
+
+const value = get(id).value.trim();
+
+return value === "" ? NaN : Number(value);
+
+}
+
+function updateMode(){
+
+const mode = get("mode").value;
+
+get("costField").hidden = mode === "cost";
+
+get("priceField").hidden =
+mode !== "profit" && mode !== "cost";
+
+get("marginField").hidden =
+mode !== "margin" && mode !== "cost";
+
+get("markupField").hidden =
+mode !== "markup";
+
+get("targetField").hidden =
+mode !== "target";
+
+get("results").hidden = true;
+get("error").textContent = "";
+
+}
+
+function calculateProfit(){
+
+get("error").textContent = "";
+get("results").hidden = true;
+
+const mode = get("mode").value;
+
+let cost = readNumber("cost");
+let price = readNumber("price");
+
+const margin = readNumber("margin");
+const markup = readNumber("markup");
+const target = readNumber("target");
+
+const quantity = readNumber("quantity");
+const expenses = readNumber("expenses");
+
+const valid = value =>
+Number.isFinite(value) && value >= 0;
+
+function fail(message){
+
+get("error").textContent = message;
+
+}
+
+if(!Number.isSafeInteger(quantity) ||
+quantity < 1 ||
+!valid(expenses)){
+
+fail("Enter a positive whole number of units and valid nonnegative operating expenses.");
+
+return;
+
+}
+
+if(mode !== "cost" && !valid(cost)){
+
+fail("Enter a valid nonnegative cost price.");
+
+return;
+
+}
+
+if((mode === "profit" || mode === "cost") &&
+!valid(price)){
+
+fail("Enter a valid nonnegative selling price.");
+
+return;
+
+}
+
+if(mode === "margin" || mode === "cost"){
+
+if(!valid(margin) || margin >= 100){
+
+fail("Enter a target margin from 0% to less than 100%.");
+
+return;
+
+}
+
+}
+
+if(mode === "margin"){
+
+if(cost === 0){
+
+fail("A positive cost is required to calculate selling price from a target margin below 100%.");
+
+return;
+
+}
+
+price = cost/(1-margin/100);
+
+}
+
+if(mode === "markup"){
+
+if(!valid(markup) || cost === 0){
+
+fail("Enter a nonnegative markup and a positive cost price.");
+
+return;
+
+}
+
+price = cost*(1+markup/100);
+
+}
+
+if(mode === "cost"){
+
+if(price === 0){
+
+fail("A positive selling price is required for a target profit margin.");
+
+return;
+
+}
+
+cost = price*(1-margin/100);
+
+}
+
+if(mode === "target"){
+
+if(!valid(target)){
+
+fail("Enter a valid nonnegative target profit.");
+
+return;
+
+}
+
+price = cost+target;
+
+}
+
+const unitProfit = price-cost;
+
+const grossMargin =
+price > 0 ? unitProfit/price*100 : null;
+
+const markupPercent =
+cost > 0 ? unitProfit/cost*100 : null;
+
+const revenue = price*quantity;
+const totalCost = cost*quantity;
+const grossProfit = unitProfit*quantity;
+
+const operatingProfit = grossProfit-expenses;
+
+const operatingMargin =
+revenue > 0 ? operatingProfit/revenue*100 : null;
+
+let breakEven = null;
+
+if(unitProfit > 0){
+
+breakEven = Math.ceil(expenses/unitProfit);
+
+}else if(expenses === 0 && unitProfit === 0){
+
+breakEven = 0;
+
+}
+
+const values = [
+cost,price,unitProfit,revenue,totalCost,
+grossProfit,operatingProfit,grossMargin,
+markupPercent,operatingMargin,breakEven
+];
+
+if(!values.every(value =>
+value === null || Number.isFinite(value))){
+
+fail("The entered values produce a result that is too large.");
+
+return;
+
+}
+
+const formatter = new Intl.NumberFormat("en-US",{
+style:"currency",
+currency:get("currency").value
+});
+
+const money = value => formatter.format(value);
+
+const number = value =>
+value.toLocaleString("en-US",{
+maximumFractionDigits:2
+});
+
+const percent = value =>
+value === null ? "Not applicable" :
+number(value) + "%";
+
+get("headline").textContent =
+grossMargin === null ?
+"Gross profit margin: Not applicable" :
+"Gross profit margin: " + percent(grossMargin);
+
+get("costResult").textContent = money(cost);
+get("priceResult").textContent = money(price);
+get("profitResult").textContent = money(unitProfit);
+get("marginResult").textContent = percent(grossMargin);
+get("markupResult").textContent = percent(markupPercent);
+
+get("quantityResult").textContent =
+number(quantity);
+
+get("revenueResult").textContent =
+money(revenue);
+
+get("totalCostResult").textContent =
+money(totalCost);
+
+get("grossResult").textContent =
+money(grossProfit);
+
+get("expenseResult").textContent =
+money(expenses);
+
+get("operatingResult").textContent =
+money(operatingProfit);
+
+get("operatingMarginResult").textContent =
+percent(operatingMargin);
+
+get("breakEvenResult").textContent =
+breakEven === null ?
+"Not achievable with entered unit economics" :
+number(breakEven) + " units";
+
+const showChart =
+revenue > 0 && grossProfit >= 0;
+
+get("chartSection").hidden = !showChart;
+
+get("costBar").style.width =
+(showChart ? totalCost/revenue*100 : 0) + "%";
+
+get("profitBar").style.width =
+(showChart ? grossProfit/revenue*100 : 0) + "%";
+
+if(operatingProfit > 0){
+
+get("status").textContent =
+"The entered figures produce a positive estimated operating profit.";
+
+}else if(operatingProfit < 0){
+
+get("status").textContent =
+"The entered figures produce an estimated operating loss.";
+
+}else{
+
+get("status").textContent =
+"The entered figures produce neither an estimated operating profit nor an operating loss.";
+
+}
+
+get("results").hidden = false;
+
+}
+
+updateMode();
+calculateProfit();
+
+</script>
+
+</body>
+</html>
