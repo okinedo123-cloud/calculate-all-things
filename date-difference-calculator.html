@@ -1,0 +1,688 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Date Difference Calculator – Days Between Dates | Calculate All Things</title>
+<meta name="description" content="Calculate the number of days, weeks, months, years, weekdays and weekends between two dates with optional inclusive date counting.">
+<link rel="canonical" href="https://calculateallthings.com/date-difference-calculator.html">
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f7fb;color:#193047;line-height:1.7}
+header{background:#123c69;color:white;text-align:center;padding:25px}
+header h1{margin:0}
+nav{background:white;text-align:center;padding:15px;border-bottom:1px solid #ddd}
+nav a{color:#145b9b;margin:8px;text-decoration:none}
+main{max-width:900px;margin:25px auto;padding:0 15px}
+.card{background:white;border-radius:12px;padding:25px;margin-bottom:22px;box-shadow:0 3px 15px #123c6915}
+h2,h3{color:#123c69}
+label{display:block;font-weight:bold;margin-top:15px}
+input,select{width:100%;padding:12px;border:1px solid #aebfcd;border-radius:7px;font-size:16px}
+button{background:#1463a5;color:white;border:0;border-radius:8px;padding:14px;font-size:17px;cursor:pointer;width:100%;margin-top:20px}
+button:hover{background:#123c69}
+.secondary{background:#e5edf5;color:#123c69}
+.secondary:hover{background:#d1e0ed}
+table{width:100%;border-collapse:collapse}
+td,th{padding:12px;text-align:left;border-bottom:1px solid #ddd}
+th{background:#123c69;color:white}
+.result{background:#eaf5ff;padding:18px;margin-top:20px;border-radius:10px}
+footer{text-align:center;padding:25px;color:#526779}
+a{color:#145b9b}
+#error{color:#b00020}
+.headline{font-size:28px;font-weight:bold;color:#123c69}
+.table-wrap{overflow-x:auto}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.bar{display:flex;height:24px;border-radius:6px;overflow:hidden;background:#ddd}
+.weekdays{background:#1463a5}
+.weekends{background:#d18b20}
+.legend{font-size:14px;margin-top:12px}
+[hidden]{display:none!important}
+@media(max-width:600px){
+.fields{grid-template-columns:1fr}
+.card{padding:16px}
+td,th{padding:9px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>Date Difference Calculator</h1>
+<p>Calculate All Things</p>
+</header>
+
+<nav>
+<a href="/">Home</a>
+<a href="/age-calculator.html">Age</a>
+<a href="/time-duration-calculator.html">Time Duration</a>
+<a href="/salary-calculator.html">Salary</a>
+<a href="/overtime-pay-calculator.html">Overtime Pay</a>
+</nav>
+
+<main>
+
+<section class="card">
+
+<h2>Calculate the Difference Between Two Dates</h2>
+
+<p>Find the number of calendar days, weeks, months, years, weekdays and weekends between two dates.</p>
+
+<div class="fields">
+
+<div>
+<label for="startDate">Start Date</label>
+<input id="startDate" type="date" min="0001-01-01" max="9999-12-31">
+</div>
+
+<div>
+<label for="endDate">End Date</label>
+<input id="endDate" type="date" min="0001-01-01" max="9999-12-31">
+</div>
+
+</div>
+
+<label for="countMode">Date Counting Method</label>
+
+<select id="countMode">
+<option value="standard">Standard — Exclude Ending Date</option>
+<option value="inclusive">Inclusive — Include Both Dates</option>
+</select>
+
+<label for="weekendMode">Weekend Days</label>
+
+<select id="weekendMode">
+<option value="satSun">Saturday and Sunday</option>
+<option value="friSat">Friday and Saturday</option>
+<option value="sunOnly">Sunday Only</option>
+<option value="none">No Weekend Days</option>
+</select>
+
+<div class="fields">
+
+<button type="button" class="secondary" onclick="swapDates()">Swap Dates</button>
+
+<button type="button" class="secondary" onclick="setToday()">Set End Date to Today</button>
+
+</div>
+
+<button type="button" onclick="calculateDates()">Calculate Date Difference</button>
+
+<p id="error" role="alert"></p>
+
+<div id="results" class="result" aria-live="polite" hidden>
+
+<h3>Date Difference Results</h3>
+
+<p id="headline" class="headline"></p>
+
+<div class="table-wrap">
+
+<table>
+
+<thead>
+<tr><th>Description</th><th>Result</th></tr>
+</thead>
+
+<tbody>
+<tr><td>Start Date</td><td id="startResult"></td></tr>
+<tr><td>End Date</td><td id="endResult"></td></tr>
+<tr><td>Counting Method</td><td id="countResult"></td></tr>
+<tr><td>Calendar Difference</td><td id="calendarResult"></td></tr>
+<tr><td>Total Calendar Days</td><td id="totalDays"></td></tr>
+<tr><td>Complete Weeks and Days</td><td id="weeksDays"></td></tr>
+<tr><td>Total Weeks</td><td id="totalWeeks"></td></tr>
+<tr><td>Complete Calendar Months</td><td id="months"></td></tr>
+<tr><td>Complete Calendar Years</td><td id="years"></td></tr>
+<tr><td>Weekdays / Non-Weekend Days</td><td id="weekdays"></td></tr>
+<tr><td>Weekend Days</td><td id="weekends"></td></tr>
+<tr><td>Equivalent Hours</td><td id="hours"></td></tr>
+<tr><td>Equivalent Minutes</td><td id="minutes"></td></tr>
+<tr><td>Equivalent Seconds</td><td id="seconds"></td></tr>
+</tbody>
+
+</table>
+
+</div>
+
+<h3>Weekday and Weekend Breakdown</h3>
+
+<div class="bar" aria-hidden="true">
+<div id="weekdayBar" class="weekdays"></div>
+<div id="weekendBar" class="weekends"></div>
+</div>
+
+<div class="legend">
+<span style="color:#1463a5">■</span> Non-Weekend Days &nbsp;
+<span style="color:#a56810">■</span> Weekend Days
+</div>
+
+<p id="directionNote"></p>
+
+<p><small>Public holidays are not automatically excluded. Hour, minute and second equivalents assume 24-hour calendar days and do not account for daylight-saving changes.</small></p>
+
+</div>
+
+</section>
+
+<section class="card">
+
+<h2>What Is a Date Difference Calculator?</h2>
+
+<p>A date difference calculator determines the amount of calendar time between two selected dates. It can express the result in years, months, weeks, days and other units of time.</p>
+
+<p>Unlike simple subtraction of calendar dates, accurate date calculations must account for different month lengths and leap years.</p>
+
+<p>This calculator uses the Gregorian calendar and allows users to choose whether the ending date should be included in the total.</p>
+
+<h2>How to Calculate the Number of Days Between Dates</h2>
+
+<p>Convert both dates into calendar day numbers and subtract the earlier date from the later date.</p>
+
+<p><strong>Standard Date Difference = Later Date − Earlier Date</strong></p>
+
+<p><strong>Inclusive Date Difference = Standard Date Difference + 1 Day</strong></p>
+
+<p>The inclusive method counts both boundary dates. The standard method counts the earlier date but excludes the later date when determining weekday and weekend totals.</p>
+
+<h2>Worked Example: Standard Date Difference</h2>
+
+<p>Suppose you want to calculate the number of days between January 1, 2026, and January 31, 2026.</p>
+
+<div class="table-wrap">
+<table>
+<tr><th>Description</th><th>Result</th></tr>
+<tr><td>Start date</td><td>January 1, 2026</td></tr>
+<tr><td>End date</td><td>January 31, 2026</td></tr>
+<tr><td>Standard date difference</td><td>30 days</td></tr>
+<tr><td>Complete weeks and days</td><td>4 weeks and 2 days</td></tr>
+<tr><td>Inclusive date difference</td><td>31 days</td></tr>
+</table>
+</div>
+
+<h2>Worked Example: Weekdays and Weekends</h2>
+
+<p>Consider the period from Monday, January 5, 2026, to Monday, January 12, 2026, using the standard counting method.</p>
+
+<div class="table-wrap">
+<table>
+<tr><th>Description</th><th>Result</th></tr>
+<tr><td>Total calendar days</td><td>7</td></tr>
+<tr><td>Monday through Friday</td><td>5 weekdays</td></tr>
+<tr><td>Saturday and Sunday</td><td>2 weekend days</td></tr>
+<tr><td>Complete weeks</td><td>1</td></tr>
+</table>
+</div>
+
+<p>This example assumes Saturday and Sunday are weekend days. Public holidays are not deducted.</p>
+
+<h2>Worked Example: Calendar Years and Months</h2>
+
+<p>Calculate the difference between January 15, 2024, and April 20, 2026.</p>
+
+<div class="table-wrap">
+<table>
+<tr><th>Description</th><th>Result</th></tr>
+<tr><td>Complete calendar years</td><td>2</td></tr>
+<tr><td>Additional calendar months</td><td>3</td></tr>
+<tr><td>Additional days</td><td>5</td></tr>
+<tr><td>Complete calendar months</td><td>27</td></tr>
+<tr><td>Total calendar days</td><td>826</td></tr>
+</table>
+</div>
+
+<h2>Understanding Calendar Months</h2>
+
+<p>Calendar months do not all contain the same number of days. Depending on the month and year, a month may contain 28, 29, 30 or 31 days.</p>
+
+<div class="table-wrap">
+<table>
+<tr><th>Month</th><th>Number of Days</th></tr>
+<tr><td>January</td><td>31</td></tr>
+<tr><td>February</td><td>28 or 29</td></tr>
+<tr><td>March</td><td>31</td></tr>
+<tr><td>April</td><td>30</td></tr>
+<tr><td>May</td><td>31</td></tr>
+<tr><td>June</td><td>30</td></tr>
+<tr><td>July</td><td>31</td></tr>
+<tr><td>August</td><td>31</td></tr>
+<tr><td>September</td><td>30</td></tr>
+<tr><td>October</td><td>31</td></tr>
+<tr><td>November</td><td>30</td></tr>
+<tr><td>December</td><td>31</td></tr>
+</table>
+</div>
+
+<p>For calendar-month calculations, this tool uses the corresponding day of the target month. If that day does not exist, it uses the last day of that month.</p>
+
+<p>For example, January 31 to February 28 in a non-leap year is treated as one complete calendar month.</p>
+
+<h2>How Leap Years Affect Date Calculations</h2>
+
+<p>A standard Gregorian calendar year contains 365 days. A leap year contains 366 days because February has 29 days.</p>
+
+<p>A year is generally a leap year when it is divisible by four. However, years divisible by 100 are not leap years unless they are also divisible by 400.</p>
+
+<div class="table-wrap">
+<table>
+<tr><th>Year</th><th>Leap Year?</th><th>Days</th></tr>
+<tr><td>2024</td><td>Yes</td><td>366</td></tr>
+<tr><td>2025</td><td>No</td><td>365</td></tr>
+<tr><td>2026</td><td>No</td><td>365</td></tr>
+<tr><td>2028</td><td>Yes</td><td>366</td></tr>
+<tr><td>1900</td><td>No</td><td>365</td></tr>
+<tr><td>2000</td><td>Yes</td><td>366</td></tr>
+<tr><td>2100</td><td>No</td><td>365</td></tr>
+</table>
+</div>
+
+<h2>Calendar Days Versus Business Days</h2>
+
+<p>Calendar days include every day of the week. Business days generally exclude weekends and may also exclude public holidays.</p>
+
+<p>Different countries and organizations may observe different weekend arrangements. This calculator supports Saturday–Sunday, Friday–Saturday, Sunday-only and no-weekend schedules.</p>
+
+<p>Because holidays vary by location and organization, the weekday result should not be interpreted as a guaranteed number of official business days.</p>
+
+<h2>Common Date and Time Conversions</h2>
+
+<div class="table-wrap">
+<table>
+<tr><th>Period</th><th>Equivalent</th></tr>
+<tr><td>1 calendar week</td><td>7 days</td></tr>
+<tr><td>2 calendar weeks</td><td>14 days</td></tr>
+<tr><td>4 calendar weeks</td><td>28 days</td></tr>
+<tr><td>52 calendar weeks</td><td>364 days</td></tr>
+<tr><td>Common year</td><td>365 days</td></tr>
+<tr><td>Leap year</td><td>366 days</td></tr>
+<tr><td>1 standard day</td><td>24 hours</td></tr>
+<tr><td>1 standard day</td><td>1,440 minutes</td></tr>
+<tr><td>1 standard day</td><td>86,400 seconds</td></tr>
+</table>
+</div>
+
+<h2>Practical Applications</h2>
+
+<ul>
+<li>Calculating the time remaining before an important event.</li>
+<li>Measuring project durations.</li>
+<li>Planning vacations and travel schedules.</li>
+<li>Tracking educational and examination deadlines.</li>
+<li>Estimating weekdays available for completing assignments.</li>
+<li>Calculating employment and service periods.</li>
+<li>Comparing historical dates.</li>
+<li>Planning personal and professional schedules.</li>
+</ul>
+
+<h2>Tips for Accurate Date Calculations</h2>
+
+<ul>
+<li>Check that the selected dates are correct.</li>
+<li>Choose the appropriate inclusive or standard counting method.</li>
+<li>Confirm which days are considered weekends.</li>
+<li>Account separately for public holidays and organizational closures.</li>
+<li>Use calendar months rather than assuming every month contains 30 days.</li>
+<li>Check applicable rules before calculating official legal or contractual deadlines.</li>
+</ul>
+
+<h2>Frequently Asked Questions</h2>
+
+<h3>How many days are there between two identical dates?</h3>
+
+<p>The standard date difference is zero days. The inclusive method counts the selected date as one day.</p>
+
+<h3>Does this calculator account for leap years?</h3>
+
+<p>Yes. Gregorian calendar leap-year rules are included automatically.</p>
+
+<h3>Can I calculate the difference between dates in different years?</h3>
+
+<p>Yes. Select any valid starting and ending dates within the supported range.</p>
+
+<h3>What happens if the start date is later than the end date?</h3>
+
+<p>The calculator uses the earlier date as the beginning of the interval and reports a positive duration. A message indicates that the dates were reversed for counting purposes.</p>
+
+<h3>What is the difference between inclusive and standard counting?</h3>
+
+<p>Standard counting excludes the later boundary date. Inclusive counting includes both boundary dates, adding one day to the standard result.</p>
+
+<h3>Are public holidays excluded from weekdays?</h3>
+
+<p>No. The calculator excludes only the selected weekend days when calculating non-weekend days.</p>
+
+<h3>How many days are there in six months?</h3>
+
+<p>The exact number depends on the starting date and the months involved. Six calendar months do not always contain the same number of days.</p>
+
+<h3>Can I calculate my age with this tool?</h3>
+
+<p>Yes. Enter your birth date and the current date using standard counting. You can also use our dedicated <a href="/age-calculator.html">Age Calculator</a>.</p>
+
+<h3>Can I calculate official legal deadlines?</h3>
+
+<p>This tool provides general calendar calculations. Legal deadlines may have special rules regarding holidays, weekends, filing dates and the inclusion or exclusion of specific dates.</p>
+
+<h3>Does this calculator account for daylight-saving time?</h3>
+
+<p>Calendar-day calculations are unaffected by local clock changes. However, equivalent hours, minutes and seconds assume that every day contains exactly 24 hours.</p>
+
+<h2>Related Calculators</h2>
+
+<p>
+<a href="/age-calculator.html">Age Calculator</a> |
+<a href="/time-duration-calculator.html">Time Duration Calculator</a> |
+<a href="/salary-calculator.html">Salary Calculator</a> |
+<a href="/overtime-pay-calculator.html">Overtime Pay Calculator</a> |
+<a href="/">Browse All Calculators</a>
+</p>
+
+<p><small>This calculator is provided for general educational and planning purposes. Official deadlines should be verified against applicable rules.</small></p>
+
+</section>
+
+</main>
+
+<footer>
+<p>© 2026 Calculate All Things</p>
+<a href="/">Home</a>
+</footer>
+
+<script>
+
+const get = id => document.getElementById(id);
+const DAY = 86400000;
+
+function makeDate(year,month,day){
+
+const date = new Date(0);
+
+date.setUTCFullYear(year,month,day);
+date.setUTCHours(0,0,0,0);
+
+return date;
+
+}
+
+function parseDate(value){
+
+if(!/^\d{4}-\d{2}-\d{2}$/.test(value)){
+return null;
+}
+
+const [year,month,day] =
+value.split("-").map(Number);
+
+if(year < 1 || year > 9999 ||
+month < 1 || month > 12 ||
+day < 1 || day > 31){
+return null;
+}
+
+const date = makeDate(year,month-1,day);
+
+if(date.getUTCFullYear() !== year ||
+date.getUTCMonth() !== month-1 ||
+date.getUTCDate() !== day){
+return null;
+}
+
+return date;
+
+}
+
+function formatDate(date){
+
+return date.toLocaleDateString("en-US",{
+year:"numeric",
+month:"long",
+day:"numeric",
+weekday:"long",
+timeZone:"UTC"
+});
+
+}
+
+function todayString(){
+
+const today = new Date();
+
+return today.getFullYear() + "-" +
+String(today.getMonth()+1).padStart(2,"0") + "-" +
+String(today.getDate()).padStart(2,"0");
+
+}
+
+function swapDates(){
+
+const first = get("startDate").value;
+
+get("startDate").value =
+get("endDate").value;
+
+get("endDate").value = first;
+
+calculateDates();
+
+}
+
+function setToday(){
+
+get("endDate").value = todayString();
+
+calculateDates();
+
+}
+
+function addMonthsClamped(date,months){
+
+const year = date.getUTCFullYear();
+const month = date.getUTCMonth();
+const day = date.getUTCDate();
+
+const target = makeDate(year,month+months,1);
+
+const targetYear = target.getUTCFullYear();
+const targetMonth = target.getUTCMonth();
+
+const lastDay =
+makeDate(targetYear,targetMonth+1,0).getUTCDate();
+
+return makeDate(
+targetYear,
+targetMonth,
+Math.min(day,lastDay)
+);
+
+}
+
+function calendarDifference(start,end){
+
+let months =
+(end.getUTCFullYear()-start.getUTCFullYear())*12 +
+end.getUTCMonth()-start.getUTCMonth();
+
+let anchor = addMonthsClamped(start,months);
+
+if(anchor > end){
+
+months--;
+anchor = addMonthsClamped(start,months);
+
+}
+
+return {
+years:Math.floor(months/12),
+months:months%12,
+days:Math.round((end-anchor)/DAY),
+totalMonths:months
+};
+
+}
+
+function countWeekendDays(start,totalDays,weekendSet){
+
+const fullWeeks = Math.floor(totalDays/7);
+const remainder = totalDays%7;
+
+let weekends = fullWeeks*weekendSet.length;
+
+const startDay = start.getUTCDay();
+
+for(let i=0;i<remainder;i++){
+
+const day = (startDay+i)%7;
+
+if(weekendSet.includes(day)){
+weekends++;
+}
+
+}
+
+return weekends;
+
+}
+
+function calculateDates(){
+
+get("error").textContent = "";
+get("results").hidden = true;
+
+const originalStart =
+parseDate(get("startDate").value);
+
+const originalEnd =
+parseDate(get("endDate").value);
+
+if(!originalStart || !originalEnd){
+
+get("error").textContent =
+"Please enter two valid dates between years 0001 and 9999.";
+
+return;
+
+}
+
+const reversed = originalStart > originalEnd;
+
+const start = reversed ?
+originalEnd : originalStart;
+
+const end = reversed ?
+originalStart : originalEnd;
+
+const inclusive =
+get("countMode").value === "inclusive";
+
+const standardDays =
+Math.round((end-start)/DAY);
+
+const totalDays =
+standardDays + (inclusive ? 1 : 0);
+
+const effectiveEnd =
+new Date(end.getTime() + (inclusive ? DAY : 0));
+
+const calendar =
+calendarDifference(start,effectiveEnd);
+
+const weekendOptions = {
+satSun:[6,0],
+friSat:[5,6],
+sunOnly:[0],
+none:[]
+};
+
+const weekendSet =
+weekendOptions[get("weekendMode").value];
+
+const weekends =
+countWeekendDays(start,totalDays,weekendSet);
+
+const weekdays = totalDays-weekends;
+
+const number = value =>
+value.toLocaleString("en-US",{
+maximumFractionDigits:4
+});
+
+const unit = (value,name) =>
+number(value) + " " + name +
+(value === 1 ? "" : "s");
+
+get("headline").textContent =
+unit(totalDays,"calendar day");
+
+get("startResult").textContent =
+formatDate(originalStart);
+
+get("endResult").textContent =
+formatDate(originalEnd);
+
+get("countResult").textContent =
+inclusive ?
+"Inclusive — Both Dates" :
+"Standard — Later Date Excluded";
+
+get("calendarResult").textContent =
+unit(calendar.years,"year") + ", " +
+unit(calendar.months,"month") + ", " +
+unit(calendar.days,"day");
+
+get("totalDays").textContent =
+unit(totalDays,"day");
+
+get("weeksDays").textContent =
+unit(Math.floor(totalDays/7),"week") + " and " +
+unit(totalDays%7,"day");
+
+get("totalWeeks").textContent =
+number(totalDays/7) + " weeks";
+
+get("months").textContent =
+unit(calendar.totalMonths,"month");
+
+get("years").textContent =
+unit(calendar.years,"year");
+
+get("weekdays").textContent =
+number(weekdays);
+
+get("weekends").textContent =
+number(weekends);
+
+get("hours").textContent =
+number(totalDays*24);
+
+get("minutes").textContent =
+number(totalDays*1440);
+
+get("seconds").textContent =
+number(totalDays*86400);
+
+get("weekdayBar").style.width =
+(totalDays > 0 ? weekdays/totalDays*100 : 0) + "%";
+
+get("weekendBar").style.width =
+(totalDays > 0 ? weekends/totalDays*100 : 0) + "%";
+
+get("directionNote").textContent =
+reversed ?
+"The entered dates were reversed. Calculations use the earlier date as the beginning of the interval." :
+"";
+
+get("results").hidden = false;
+
+}
+
+get("startDate").value = "2026-01-01";
+get("endDate").value = todayString();
+
+calculateDates();
+
+</script>
+
+</body>
+</html>
