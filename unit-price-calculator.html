@@ -1,0 +1,675 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unit Price Calculator – Compare Prices and Find Better Value | Calculate All Things</title>
+<meta name="description" content="Compare product prices by weight, volume, quantity and package size. Calculate unit prices and find which product offers better value.">
+<link rel="canonical" href="https://calculateallthings.com/unit-price-calculator.html">
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f7fb;color:#193047;line-height:1.7}
+header{background:#123c69;color:white;text-align:center;padding:25px}
+header h1{margin:0}
+nav{background:white;text-align:center;padding:15px;border-bottom:1px solid #ddd}
+nav a{color:#145b9b;margin:8px;text-decoration:none}
+main{max-width:900px;margin:25px auto;padding:0 15px}
+.card{background:white;border-radius:12px;padding:25px;margin-bottom:22px;box-shadow:0 3px 15px #123c6915}
+h2,h3{color:#123c69}
+label{display:block;font-weight:bold;margin-top:15px}
+input,select{width:100%;padding:12px;border:1px solid #aebfcd;border-radius:7px;font-size:16px}
+button{background:#1463a5;color:white;border:0;border-radius:8px;padding:14px;font-size:17px;cursor:pointer;width:100%;margin-top:20px}
+button:hover{background:#123c69}
+table{width:100%;border-collapse:collapse}
+td,th{padding:12px;text-align:left;border-bottom:1px solid #ddd}
+th{background:#123c69;color:white}
+.result{background:#eaf5ff;padding:18px;margin-top:20px;border-radius:10px}
+.product{background:#f5f8fc;border:1px solid #d5e1eb;border-radius:10px;padding:18px}
+.products{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:20px}
+footer{text-align:center;padding:25px;color:#526779}
+a{color:#145b9b}
+#error{color:#b00020}
+.headline{font-size:24px;font-weight:bold;color:#123c69}
+.table-wrap{overflow-x:auto}
+@media(max-width:600px){
+.products{grid-template-columns:1fr}
+.card{padding:16px}
+td,th{padding:9px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>Unit Price Calculator</h1>
+<p>Calculate All Things</p>
+</header>
+
+<nav>
+<a href="/">Home</a>
+<a href="/discount-calculator.html">Discount</a>
+<a href="/sales-tax-calculator.html">Sales Tax</a>
+<a href="/inflation-calculator.html">Inflation</a>
+<a href="/fuel-cost-calculator.html">Fuel Cost</a>
+</nav>
+
+<main>
+
+<section class="card">
+
+<h2>Compare Products and Find Better Value</h2>
+
+<p>Compare two products with different prices, package sizes or measurement units. This calculator converts compatible units to a common measurement and identifies the product with the lower unit price.</p>
+
+<label for="category">Measurement Category</label>
+<select id="category" onchange="updateUnits()">
+<option value="weight">Weight</option>
+<option value="volume">Volume</option>
+<option value="quantity">Quantity or Number of Items</option>
+<option value="length">Length</option>
+<option value="area">Area</option>
+</select>
+
+<label for="currency">Currency</label>
+<select id="currency">
+<option value="USD">USD — US Dollar</option>
+<option value="GBP">GBP — British Pound</option>
+<option value="EUR">EUR — Euro</option>
+<option value="CAD">CAD — Canadian Dollar</option>
+<option value="AUD">AUD — Australian Dollar</option>
+<option value="NGN">NGN — Nigerian Naira</option>
+<option value="INR">INR — Indian Rupee</option>
+<option value="JPY">JPY — Japanese Yen</option>
+<option value="ZAR">ZAR — South African Rand</option>
+<option value="CHF">CHF — Swiss Franc</option>
+</select>
+
+<div class="products">
+
+<div class="product">
+
+<h3>Product A</h3>
+
+<label for="nameA">Product Name</label>
+<input id="nameA" type="text" value="Product A" maxlength="80">
+
+<label for="priceA">Total Package Price</label>
+<input id="priceA" type="number" min="0" step="any" value="5.00">
+
+<label for="sizeA">Package Size</label>
+<input id="sizeA" type="number" min="0.000001" step="any" value="500">
+
+<label for="unitA">Measurement Unit</label>
+<select id="unitA"></select>
+
+<label for="packA">Number of Packages Included in Price</label>
+<input id="packA" type="number" min="1" step="1" value="1">
+
+</div>
+
+<div class="product">
+
+<h3>Product B</h3>
+
+<label for="nameB">Product Name</label>
+<input id="nameB" type="text" value="Product B" maxlength="80">
+
+<label for="priceB">Total Package Price</label>
+<input id="priceB" type="number" min="0" step="any" value="8.00">
+
+<label for="sizeB">Package Size</label>
+<input id="sizeB" type="number" min="0.000001" step="any" value="1000">
+
+<label for="unitB">Measurement Unit</label>
+<select id="unitB"></select>
+
+<label for="packB">Number of Packages Included in Price</label>
+<input id="packB" type="number" min="1" step="1" value="1">
+
+</div>
+
+</div>
+
+<label for="compareUnit">Compare Price Per</label>
+<select id="compareUnit"></select>
+
+<button type="button" onclick="calculate()">Compare Unit Prices</button>
+
+<p id="error" role="alert"></p>
+
+<div id="results" class="result" aria-live="polite" hidden>
+
+<h3>Price Comparison Results</h3>
+
+<p class="headline" id="winner"></p>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th id="headingA"></th>
+<th id="headingB"></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Total Price</td>
+<td id="resultPriceA"></td>
+<td id="resultPriceB"></td>
+</tr>
+<tr>
+<td>Total Converted Quantity</td>
+<td id="quantityA"></td>
+<td id="quantityB"></td>
+</tr>
+<tr>
+<td>Unit Price</td>
+<td id="unitPriceA"></td>
+<td id="unitPriceB"></td>
+</tr>
+</tbody>
+</table>
+</div>
+
+<h3>Potential Savings</h3>
+
+<p id="difference"></p>
+<p id="percentage"></p>
+<p id="equivalent"></p>
+
+<p><small>Comparisons assume products are equivalent in quality and usefulness. Unit prices are calculated before rounding.</small></p>
+
+</div>
+
+</section>
+
+<section class="card">
+
+<h2>What Is a Unit Price?</h2>
+
+<p>A unit price is the cost of a product per standard measurement, such as one kilogram, one liter, one ounce or one individual item.</p>
+
+<p>Products are often sold in different package sizes. Comparing package prices alone may therefore give a misleading impression of which product is less expensive.</p>
+
+<h2>Unit Price Formula</h2>
+
+<p><strong>Unit Price = Total Purchase Price ÷ Total Quantity</strong></p>
+
+<p>When products use different measurement units, convert both quantities to the same unit before comparing their prices.</p>
+
+<h3>Multipack Formula</h3>
+
+<p><strong>Total Quantity = Quantity per Package × Number of Packages</strong></p>
+
+<p>Enter the combined purchase price of all packages, rather than the price of a single package.</p>
+
+<h2>Worked Example: Grocery Shopping</h2>
+
+<p>Suppose two packages of rice have different prices and weights.</p>
+
+<div class="table-wrap">
+<table>
+<tr>
+<th>Description</th>
+<th>Product A</th>
+<th>Product B</th>
+</tr>
+<tr>
+<td>Package price</td>
+<td>$5.00</td>
+<td>$8.00</td>
+</tr>
+<tr>
+<td>Package weight</td>
+<td>500 grams</td>
+<td>1,000 grams</td>
+</tr>
+<tr>
+<td>Price per kilogram</td>
+<td>$10.00</td>
+<td>$8.00</td>
+</tr>
+<tr>
+<td>Price per 100 grams</td>
+<td>$1.00</td>
+<td>$0.80</td>
+</tr>
+</table>
+</div>
+
+<p>Product B offers a 20% lower unit price. Although its package costs more, it provides more rice for each dollar spent.</p>
+
+<h2>Worked Example: Comparing Beverages</h2>
+
+<p>Consider two bottles of the same beverage:</p>
+
+<div class="table-wrap">
+<table>
+<tr>
+<th>Description</th>
+<th>Bottle A</th>
+<th>Bottle B</th>
+</tr>
+<tr>
+<td>Price</td>
+<td>$2.40</td>
+<td>$4.00</td>
+</tr>
+<tr>
+<td>Volume</td>
+<td>750 mL</td>
+<td>1.5 liters</td>
+</tr>
+<tr>
+<td>Price per liter</td>
+<td>$3.20</td>
+<td>$2.67</td>
+</tr>
+</table>
+</div>
+
+<p>Bottle B has a unit price approximately 16.67% lower than Bottle A.</p>
+
+<h2>Worked Example: Multipack Comparison</h2>
+
+<p>A six-pack of bottled water costs $4.80, while a twelve-pack costs $8.40. Assuming each bottle contains the same amount of water:</p>
+
+<div class="table-wrap">
+<table>
+<tr>
+<th>Description</th>
+<th>Six-Pack</th>
+<th>Twelve-Pack</th>
+</tr>
+<tr>
+<td>Total price</td>
+<td>$4.80</td>
+<td>$8.40</td>
+</tr>
+<tr>
+<td>Number of bottles</td>
+<td>6</td>
+<td>12</td>
+</tr>
+<tr>
+<td>Price per bottle</td>
+<td>$0.80</td>
+<td>$0.70</td>
+</tr>
+</table>
+</div>
+
+<p>The twelve-pack offers a 12.5% lower price per bottle.</p>
+
+<h2>Common Measurement Conversions</h2>
+
+<div class="table-wrap">
+<table>
+<tr><th>Measurement</th><th>Equivalent</th></tr>
+<tr><td>1 kilogram</td><td>1,000 grams</td></tr>
+<tr><td>1 pound</td><td>453.59237 grams</td></tr>
+<tr><td>1 weight ounce</td><td>28.349523125 grams</td></tr>
+<tr><td>1 liter</td><td>1,000 milliliters</td></tr>
+<tr><td>1 US gallon</td><td>3.785411784 liters</td></tr>
+<tr><td>1 Imperial gallon</td><td>4.54609 liters</td></tr>
+<tr><td>1 US fluid ounce</td><td>29.5735295625 milliliters</td></tr>
+<tr><td>1 Imperial fluid ounce</td><td>28.4130625 milliliters</td></tr>
+<tr><td>1 meter</td><td>100 centimeters</td></tr>
+<tr><td>1 foot</td><td>0.3048 meters</td></tr>
+<tr><td>1 square foot</td><td>0.09290304 square meters</td></tr>
+</table>
+</div>
+
+<h2>When Is Unit Pricing Useful?</h2>
+
+<ul>
+<li>Comparing groceries and household products.</li>
+<li>Evaluating bulk purchases and multipack offers.</li>
+<li>Comparing beverages sold in different bottle sizes.</li>
+<li>Comparing cleaning products by volume.</li>
+<li>Comparing flooring materials by area.</li>
+<li>Comparing cables, fabrics and other materials by length.</li>
+<li>Evaluating office supplies by the number of items.</li>
+</ul>
+
+<h2>How to Calculate Percentage Savings</h2>
+
+<p><strong>Percentage Savings = (Higher Unit Price − Lower Unit Price) ÷ Higher Unit Price × 100</strong></p>
+
+<p>If one product costs $10 per kilogram and another costs $8 per kilogram, the lower-priced product offers a 20% saving per kilogram.</p>
+
+<h2>Does Buying in Bulk Always Save Money?</h2>
+
+<p>No. Larger packages sometimes have higher unit prices than smaller packages, especially when smaller products are discounted.</p>
+
+<p>Even when a bulk purchase has a lower unit price, it may not provide better overall value if the unused portion expires, becomes damaged or is discarded.</p>
+
+<p>Consider storage space, product quality, expiration dates and actual household consumption before purchasing larger quantities.</p>
+
+<h2>Tips for Accurate Price Comparisons</h2>
+
+<ul>
+<li>Compare products using the same measurement category.</li>
+<li>Include applicable discounts and mandatory charges consistently.</li>
+<li>Use net product weight rather than packaging weight.</li>
+<li>Check whether multipack prices cover all included items.</li>
+<li>Compare products of similar quality and concentration.</li>
+<li>Consider waste and expiration dates.</li>
+<li>Use the same currency for both products.</li>
+</ul>
+
+<h2>Frequently Asked Questions</h2>
+
+<h3>What does a lower unit price mean?</h3>
+
+<p>It means you pay less for the same standard quantity of a product.</p>
+
+<h3>Can I compare grams with pounds?</h3>
+
+<p>Yes. Select the Weight category and choose the appropriate unit for each product. The calculator converts both to a common unit.</p>
+
+<h3>Can I compare milliliters with liters?</h3>
+
+<p>Yes. Select Volume and enter each product using its original measurement unit.</p>
+
+<h3>Can I compare weight with volume?</h3>
+
+<p>Not directly. Converting weight to volume requires information about the density of the specific substance. This calculator compares only compatible measurement categories.</p>
+
+<h3>Are fluid ounces and weight ounces the same?</h3>
+
+<p>No. Fluid ounces measure volume, while weight ounces measure mass.</p>
+
+<h3>Does the calculator include sales tax?</h3>
+
+<p>Only if you include it in the purchase price entered. You can use our <a href="/sales-tax-calculator.html">Sales Tax Calculator</a> to calculate applicable taxes first.</p>
+
+<h3>Can I compare discounted products?</h3>
+
+<p>Yes. Enter the final discounted purchase price. Our <a href="/discount-calculator.html">Discount Calculator</a> can help calculate that amount.</p>
+
+<h3>Does changing currency convert prices?</h3>
+
+<p>No. Currency selection changes the monetary display only. Convert both prices to the same currency before comparing products.</p>
+
+<h2>Related Calculators</h2>
+
+<p>
+<a href="/discount-calculator.html">Discount Calculator</a> |
+<a href="/sales-tax-calculator.html">Sales Tax Calculator</a> |
+<a href="/percentage-calculator.html">Percentage Calculator</a> |
+<a href="/currency-converter.html">Currency Converter</a> |
+<a href="/inflation-calculator.html">Inflation Calculator</a> |
+<a href="/">Browse All Calculators</a>
+</p>
+
+<p><small>This calculator provides mathematical comparisons for educational and shopping purposes. Product quality, availability and other purchasing considerations are not automatically evaluated.</small></p>
+
+</section>
+
+</main>
+
+<footer>
+<p>© 2026 Calculate All Things</p>
+<a href="/">Home</a>
+</footer>
+
+<script>
+
+const get = id => document.getElementById(id);
+
+const units = {
+
+weight: [
+["g","Grams (g)",1],
+["kg","Kilograms (kg)",1000],
+["100g","100 grams",100],
+["mg","Milligrams (mg)",0.001],
+["oz","Weight ounces (oz)",28.349523125],
+["lb","Pounds (lb)",453.59237]
+],
+
+volume: [
+["ml","Milliliters (mL)",1],
+["l","Liters (L)",1000],
+["100ml","100 milliliters",100],
+["usfloz","US fluid ounces",29.5735295625],
+["ukfloz","Imperial fluid ounces",28.4130625],
+["usgal","US gallons",3785.411784],
+["ukgal","Imperial gallons",4546.09]
+],
+
+quantity: [
+["item","Individual items",1],
+["dozen","Dozens",12],
+["100items","100 items",100]
+],
+
+length: [
+["m","Meters (m)",1],
+["cm","Centimeters (cm)",0.01],
+["mm","Millimeters (mm)",0.001],
+["km","Kilometers (km)",1000],
+["in","Inches (in)",0.0254],
+["ft","Feet (ft)",0.3048],
+["yd","Yards (yd)",0.9144]
+],
+
+area: [
+["sqm","Square meters",1],
+["sqcm","Square centimeters",0.0001],
+["sqft","Square feet",0.09290304],
+["sqyd","Square yards",0.83612736],
+["sqin","Square inches",0.00064516]
+]
+
+};
+
+function updateUnits(){
+
+const category = get("category").value;
+const options = units[category];
+
+["unitA","unitB","compareUnit"].forEach(id => {
+
+const select = get(id);
+select.replaceChildren();
+
+options.forEach(unit => {
+
+const option = document.createElement("option");
+option.value = unit[0];
+option.textContent = unit[1];
+select.appendChild(option);
+
+});
+
+});
+
+const defaults = {
+weight:["g","kg",500,1000],
+volume:["ml","l",500,1000],
+quantity:["item","item",6,12],
+length:["m","m",5,10],
+area:["sqm","sqm",5,10]
+};
+
+const d = defaults[category];
+
+get("unitA").value = d[0];
+get("unitB").value = d[0];
+get("compareUnit").value = d[1];
+get("sizeA").value = d[2];
+get("sizeB").value = d[3];
+
+get("results").hidden = true;
+get("error").textContent = "";
+
+}
+
+function calculate(){
+
+get("error").textContent = "";
+get("results").hidden = true;
+
+const fields = [
+"priceA","priceB","sizeA","sizeB","packA","packB"
+];
+
+if(fields.some(id => get(id).value.trim() === "")){
+
+get("error").textContent =
+"Please complete all price and quantity fields.";
+return;
+
+}
+
+const priceA = Number(get("priceA").value);
+const priceB = Number(get("priceB").value);
+const sizeA = Number(get("sizeA").value);
+const sizeB = Number(get("sizeB").value);
+const packA = Number(get("packA").value);
+const packB = Number(get("packB").value);
+
+if(![priceA,priceB,sizeA,sizeB,packA,packB]
+.every(Number.isFinite) ||
+priceA < 0 || priceB < 0 ||
+sizeA <= 0 || sizeB <= 0 ||
+packA < 1 || packB < 1 ||
+!Number.isInteger(packA) ||
+!Number.isInteger(packB)){
+
+get("error").textContent =
+"Enter nonnegative prices, positive package sizes and whole package counts.";
+return;
+
+}
+
+const category = get("category").value;
+const options = units[category];
+
+const unitA = options.find(u =>
+u[0] === get("unitA").value);
+
+const unitB = options.find(u =>
+u[0] === get("unitB").value);
+
+const compare = options.find(u =>
+u[0] === get("compareUnit").value);
+
+const quantityA =
+sizeA * packA * unitA[2] / compare[2];
+
+const quantityB =
+sizeB * packB * unitB[2] / compare[2];
+
+const costA = priceA / quantityA;
+const costB = priceB / quantityB;
+
+const higher = Math.max(costA,costB);
+const lower = Math.min(costA,costB);
+const difference = higher - lower;
+
+const savings = higher === 0
+? 0 : difference / higher * 100;
+
+const equivalentSaving =
+difference * Math.max(quantityA,quantityB);
+
+if(![quantityA,quantityB,costA,costB,
+difference,savings,equivalentSaving]
+.every(Number.isFinite) ||
+quantityA <= 0 || quantityB <= 0){
+
+get("error").textContent =
+"The selected values produce an invalid or excessively large result.";
+return;
+
+}
+
+const currency = get("currency").value;
+
+const money = new Intl.NumberFormat("en-US",{
+style:"currency",
+currency:currency
+});
+
+const preciseMoney = new Intl.NumberFormat("en-US",{
+style:"currency",
+currency:currency,
+maximumFractionDigits:6
+});
+
+const number = value => value.toLocaleString("en-US",{
+maximumFractionDigits:6
+});
+
+const nameA = get("nameA").value.trim() || "Product A";
+const nameB = get("nameB").value.trim() || "Product B";
+
+get("headingA").textContent = nameA;
+get("headingB").textContent = nameB;
+
+get("resultPriceA").textContent = money.format(priceA);
+get("resultPriceB").textContent = money.format(priceB);
+
+get("quantityA").textContent =
+number(quantityA) + " × " + compare[1];
+
+get("quantityB").textContent =
+number(quantityB) + " × " + compare[1];
+
+get("unitPriceA").textContent =
+preciseMoney.format(costA) + " / " + compare[1];
+
+get("unitPriceB").textContent =
+preciseMoney.format(costB) + " / " + compare[1];
+
+const equal = higher === 0 ||
+difference <= higher * 1e-12;
+
+if(equal){
+
+get("winner").textContent =
+"Both products have the same unit price.";
+
+}else{
+
+const winner = costA < costB ? nameA : nameB;
+
+get("winner").textContent =
+winner + " offers the lower unit price.";
+
+}
+
+get("difference").textContent =
+"Unit price difference: " +
+preciseMoney.format(difference) +
+" per " + compare[1] + ".";
+
+get("percentage").textContent =
+"Percentage savings: " +
+savings.toLocaleString("en-US",{
+maximumFractionDigits:2
+}) + "%.";
+
+get("equivalent").textContent =
+"Estimated savings when buying an equivalent quantity equal to the larger total package quantity: " +
+money.format(equivalentSaving) +
+". This assumes proportional pricing.";
+
+get("results").hidden = false;
+
+}
+
+updateUnits();
+calculate();
+
+</script>
+
+</body>
+</html>
