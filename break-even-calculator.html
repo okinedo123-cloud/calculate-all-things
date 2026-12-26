@@ -1,0 +1,996 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Break-Even Calculator – Sales, Costs and Target Profit | Calculate All Things</title>
+<meta name="description" content="Calculate break-even sales volume, revenue, contribution margin, target profit and margin of safety with this free business break-even calculator.">
+<link rel="canonical" href="https://calculateallthings.com/break-even-calculator.html">
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f7fb;color:#193047;line-height:1.7}
+header{background:#123c69;color:white;text-align:center;padding:25px}
+header h1{margin:0}
+nav{background:white;text-align:center;padding:15px}
+nav a{color:#145b9b;margin:8px;text-decoration:none}
+main{max-width:950px;margin:25px auto;padding:0 15px}
+.card{background:white;border-radius:12px;padding:25px;margin-bottom:22px;box-shadow:0 3px 15px #123c6915}
+h2,h3{color:#123c69}
+label{display:block;font-weight:bold;margin-top:12px}
+input,select{width:100%;padding:11px;border:1px solid #aebfcd;border-radius:7px;font-size:16px}
+button{background:#1463a5;color:white;border:0;border-radius:7px;padding:12px;font-size:16px;cursor:pointer}
+button:hover{filter:brightness(.9)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.calculate{background:#27854b;flex:1}
+.reset{background:#526779}
+table{width:100%;border-collapse:collapse}
+td,th{padding:10px;border-bottom:1px solid #ddd;text-align:left}
+th{background:#123c69;color:white}
+.table-wrap{overflow-x:auto}
+.result{background:#eaf5ff;padding:20px;border-radius:10px;margin-top:20px}
+.summary{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.metric{background:white;border-radius:9px;padding:15px;text-align:center}
+.metric strong{display:block;font-size:28px;color:#123c69}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+#error{color:#b00020}
+.notice{background:#fff5df;padding:15px;border-radius:8px;margin-top:15px}
+.chart{background:white;padding:12px;border-radius:10px;margin-top:15px}
+.chart svg{display:block;width:100%;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:18px;font-size:14px}
+footer{text-align:center;padding:25px;color:#526779}
+a{color:#145b9b}
+[hidden]{display:none!important}
+@media(max-width:600px){
+.card{padding:15px}
+.fields,.summary{grid-template-columns:1fr}
+td,th{padding:8px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>Break-Even Calculator</h1>
+<p>Calculate All Things</p>
+</header>
+
+<nav>
+<a href="/">Home</a>
+<a href="/profit-margin-calculator.html">Profit Margin Calculator</a>
+<a href="/debt-payoff-calculator.html">Debt Payoff Calculator</a>
+</nav>
+
+<main>
+
+<section class="card">
+
+<h2>Business Break-Even and Target Profit Calculator</h2>
+
+<p>Calculate how many products or services your business needs to sell to cover its costs, achieve a target profit and evaluate its expected sales performance.</p>
+
+<div class="fields">
+
+<div>
+<label for="currency">Currency</label>
+<select id="currency">
+<option value="USD">USD – US Dollar</option>
+<option value="GBP">GBP – British Pound</option>
+<option value="EUR">EUR – Euro</option>
+<option value="CAD">CAD – Canadian Dollar</option>
+<option value="AUD">AUD – Australian Dollar</option>
+<option value="INR">INR – Indian Rupee</option>
+<option value="NGN">NGN – Nigerian Naira</option>
+<option value="ZAR">ZAR – South African Rand</option>
+<option value="JPY">JPY – Japanese Yen</option>
+<option value="CHF">CHF – Swiss Franc</option>
+</select>
+</div>
+
+<div>
+<label for="period">Accounting Period</label>
+<select id="period">
+<option value="month">Monthly</option>
+<option value="quarter">Quarterly</option>
+<option value="year">Annual</option>
+<option value="custom period">Custom Period</option>
+</select>
+</div>
+
+<div>
+<label for="fixed">Total Fixed Costs</label>
+<input id="fixed" type="number" min="0" step="0.01" value="5000">
+</div>
+
+<div>
+<label for="price">Selling Price per Unit</label>
+<input id="price" type="number" min="0" step="0.01" value="50">
+</div>
+
+<div>
+<label for="variable">Variable Cost per Unit</label>
+<input id="variable" type="number" min="0" step="0.01" value="30">
+</div>
+
+<div>
+<label for="sales">Expected Units Sold</label>
+<input id="sales" type="number" min="0" step="1" value="400">
+</div>
+
+<div>
+<label for="target">Target Profit</label>
+<input id="target" type="number" min="0" step="0.01" value="3000">
+</div>
+
+</div>
+
+<p><small>Use fixed costs, expected sales and target profit for the same accounting period. Enter selling prices and variable costs on a per-unit basis.</small></p>
+
+<div class="actions">
+<button type="button" class="calculate" onclick="calculate()">Calculate Break-Even</button>
+<button type="button" class="reset" onclick="resetCalculator()">Reset</button>
+</div>
+
+<p id="error" role="alert"></p>
+
+<div id="results" class="result" aria-live="polite" hidden>
+
+<h3>Your Break-Even Results</h3>
+
+<div class="summary">
+
+<div class="metric">
+Break-Even Units
+<strong id="breakUnits"></strong>
+</div>
+
+<div class="metric">
+Break-Even Revenue
+<strong id="breakRevenue"></strong>
+</div>
+
+<div class="metric">
+Expected Profit or Loss
+<strong id="expectedProfit"></strong>
+</div>
+
+<div class="metric">
+Units Needed for Target Profit
+<strong id="targetUnits"></strong>
+</div>
+
+</div>
+
+<h3>Contribution Margin and Break-Even Analysis</h3>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Description</th><th>Result</th></tr>
+</thead>
+<tbody>
+<tr><td>Accounting Period</td><td id="resultPeriod"></td></tr>
+<tr><td>Total Fixed Costs</td><td id="resultFixed"></td></tr>
+<tr><td>Selling Price per Unit</td><td id="resultPrice"></td></tr>
+<tr><td>Variable Cost per Unit</td><td id="resultVariable"></td></tr>
+<tr><td>Contribution Margin per Unit</td><td id="contribution"></td></tr>
+<tr><td>Contribution Margin Ratio</td><td id="contributionRatio"></td></tr>
+<tr><td>Exact Break-Even Units</td><td id="exactUnits"></td></tr>
+<tr><td>Minimum Whole Units to Avoid Loss</td><td id="wholeUnits"></td></tr>
+<tr><td>Theoretical Break-Even Revenue</td><td id="exactRevenue"></td></tr>
+<tr><td>Revenue at Minimum Whole Units</td><td id="wholeRevenue"></td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>Expected Sales and Profit</h3>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Description</th><th>Result</th></tr>
+</thead>
+<tbody>
+<tr><td>Expected Units Sold</td><td id="resultSales"></td></tr>
+<tr><td>Expected Sales Revenue</td><td id="salesRevenue"></td></tr>
+<tr><td>Total Variable Costs</td><td id="variableTotal"></td></tr>
+<tr><td>Total Business Costs</td><td id="totalCosts"></td></tr>
+<tr><td>Total Contribution Margin</td><td id="totalContribution"></td></tr>
+<tr><td>Expected Operating Profit or Loss</td><td id="profit"></td></tr>
+<tr><td>Operating Profit Margin</td><td id="profitMargin"></td></tr>
+<tr><td>Margin of Safety in Units</td><td id="safetyUnits"></td></tr>
+<tr><td>Margin of Safety in Revenue</td><td id="safetyRevenue"></td></tr>
+<tr><td>Margin of Safety Percentage</td><td id="safetyPercent"></td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>Target Profit Analysis</h3>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Description</th><th>Result</th></tr>
+</thead>
+<tbody>
+<tr><td>Desired Target Profit</td><td id="resultTarget"></td></tr>
+<tr><td>Minimum Units Required</td><td id="requiredUnits"></td></tr>
+<tr><td>Required Sales Revenue</td><td id="requiredRevenue"></td></tr>
+<tr><td>Profit at Required Whole Units</td><td id="achievedProfit"></td></tr>
+<tr><td>Additional Units Needed</td><td id="additionalUnits"></td></tr>
+</tbody>
+</table>
+</div>
+
+<div id="chartContainer" class="chart">
+
+<h3>Break-Even Chart</h3>
+
+<div class="legend">
+<span style="color:#187b42">━━ Sales Revenue</span>
+<span style="color:#b93838">━━ Total Costs</span>
+<span style="color:#1463a5">● Break-Even Point</span>
+</div>
+
+<svg id="chart" viewBox="0 0 720 380" role="img" aria-label="Chart comparing sales revenue and total costs against units sold"></svg>
+
+<p><small>The intersection of sales revenue and total costs represents the theoretical break-even point.</small></p>
+
+</div>
+
+<p id="warning" class="notice" hidden></p>
+
+<p><small>Results are estimates based on constant selling prices, fixed costs and variable costs per unit. Taxes and financing expenses are excluded unless incorporated into the entered costs.</small></p>
+
+</div>
+
+</section>
+
+<section class="card">
+
+<h2>What Is the Break-Even Point?</h2>
+
+<p>The break-even point is the sales level at which total revenue equals total costs. At this point, a business generates neither an operating profit nor an operating loss under the assumptions used in the calculation.</p>
+
+<p>Sales below the break-even point generally produce a loss when the contribution margin is positive. Sales above the break-even point generate a profit.</p>
+
+<h2>Break-Even Formula</h2>
+
+<p><strong>Contribution Margin per Unit = Selling Price per Unit − Variable Cost per Unit</strong></p>
+
+<p><strong>Break-Even Units = Fixed Costs ÷ Contribution Margin per Unit</strong></p>
+
+<p><strong>Contribution Margin Ratio = Contribution Margin per Unit ÷ Selling Price per Unit</strong></p>
+
+<p><strong>Break-Even Revenue = Fixed Costs ÷ Contribution Margin Ratio</strong></p>
+
+<p>When products must be sold in whole units, round the theoretical break-even quantity upward to the next whole unit.</p>
+
+<h2>Understanding Fixed Costs</h2>
+
+<p>Fixed costs are expenses that remain relatively unchanged over a specified range of business activity during the accounting period.</p>
+
+<p>Examples may include:</p>
+
+<ul>
+<li>Office or commercial property rent.</li>
+<li>Fixed employee salaries.</li>
+<li>Business insurance premiums.</li>
+<li>Software subscriptions.</li>
+<li>Equipment leases.</li>
+<li>Fixed administrative expenses.</li>
+</ul>
+
+<p>Some expenses may change when production exceeds existing capacity. The calculator assumes fixed costs remain constant within the sales range being evaluated.</p>
+
+<h2>Understanding Variable Costs</h2>
+
+<p>Variable costs increase or decrease with the number of products sold or services delivered.</p>
+
+<p>Examples may include:</p>
+
+<ul>
+<li>Raw materials.</li>
+<li>Product packaging.</li>
+<li>Sales commissions.</li>
+<li>Per-unit shipping costs.</li>
+<li>Transaction fees.</li>
+<li>Direct labor that varies with production.</li>
+</ul>
+
+<p>Include all relevant variable expenses in the per-unit cost to avoid overstating the contribution margin.</p>
+
+<h2>Worked Example: Break-Even Sales</h2>
+
+<p>Consider a business with monthly fixed costs of $5,000. Each product sells for $50 and has a variable cost of $30.</p>
+
+<div class="table-wrap">
+<table>
+<tr><th>Description</th><th>Amount</th></tr>
+<tr><td>Fixed costs</td><td>$5,000</td></tr>
+<tr><td>Selling price per unit</td><td>$50</td></tr>
+<tr><td>Variable cost per unit</td><td>$30</td></tr>
+<tr><td>Contribution margin per unit</td><td>$20</td></tr>
+<tr><td>Contribution margin ratio</td><td>40%</td></tr>
+<tr><td>Break-even units</td><td>250</td></tr>
+<tr><td>Break-even revenue</td><td>$12,500</td></tr>
+</table>
+</div>
+
+<p>Break-even units = $5,000 ÷ $20 = 250 units.</p>
+
+<p>At 250 units, sales revenue is $12,500. Variable costs are $7,500, and fixed costs are $5,000. Total costs equal revenue, producing zero operating profit.</p>
+
+<h2>Worked Example: Expected Profit</h2>
+
+<p>If the same business sells 400 units during the month, its estimated financial performance is:</p>
+
+<div class="table-wrap">
+<table>
+<tr><th>Description</th><th>Amount</th></tr>
+<tr><td>Units sold</td><td>400</td></tr>
+<tr><td>Sales revenue</td><td>$20,000</td></tr>
+<tr><td>Total variable costs</td><td>$12,000</td></tr>
+<tr><td>Fixed costs</td><td>$5,000</td></tr>
+<tr><td>Total costs</td><td>$17,000</td></tr>
+<tr><td>Operating profit</td><td>$3,000</td></tr>
+<tr><td>Operating profit margin</td><td>15%</td></tr>
+</table>
+</div>
+
+<p>Operating profit equals sales revenue minus total business costs.</p>
+
+<h2>How to Calculate Sales for a Target Profit</h2>
+
+<p>A business may want to earn a specified profit rather than simply cover its costs.</p>
+
+<p><strong>Target Profit Units = (Fixed Costs + Target Profit) ÷ Contribution Margin per Unit</strong></p>
+
+<p>Using the previous example, a target monthly profit of $3,000 requires:</p>
+
+<p>($5,000 + $3,000) ÷ $20 = 400 units.</p>
+
+<p>The corresponding sales revenue is 400 × $50 = $20,000.</p>
+
+<h2>Understanding Margin of Safety</h2>
+
+<p>The margin of safety measures how far expected sales are above or below the theoretical break-even sales level.</p>
+
+<p><strong>Margin of Safety in Units = Expected Sales Units − Break-Even Units</strong></p>
+
+<p><strong>Margin of Safety in Revenue = Expected Revenue − Break-Even Revenue</strong></p>
+
+<p><strong>Margin of Safety Percentage = Margin of Safety in Revenue ÷ Expected Revenue × 100</strong></p>
+
+<p>For expected sales of 400 units and a break-even point of 250 units, the margin of safety is 150 units.</p>
+
+<p>The revenue margin of safety is $20,000 − $12,500 = $7,500, equivalent to 37.5% of expected revenue.</p>
+
+<p>A negative margin of safety indicates that expected sales are below the break-even level.</p>
+
+<h2>Why Break-Even Units Are Rounded Up</h2>
+
+<p>Suppose a business has fixed costs of $1,000 and earns a contribution margin of $30 per product.</p>
+
+<p>The theoretical break-even quantity is 33.3333 units. If products can only be sold as whole units, at least 34 products must be sold to avoid an operating loss.</p>
+
+<p>At 33 units, the contribution margin is $990, producing a $10 loss. At 34 units, the contribution margin is $1,020, producing a $20 profit.</p>
+
+<h2>What Happens When Selling Price Is Too Low?</h2>
+
+<p>When the selling price is below the variable cost per unit, each additional sale increases the operating loss. There is no positive sales volume that can cover nonnegative fixed costs under those assumptions.</p>
+
+<p>When the selling price equals the variable cost, each sale contributes zero toward fixed costs. Positive fixed costs cannot be recovered through additional sales alone.</p>
+
+<p>If both fixed costs and the contribution margin are zero, the business breaks even at every sales volume, but cannot generate a positive profit under the same assumptions.</p>
+
+<h2>How Businesses Use Break-Even Analysis</h2>
+
+<ul>
+<li>Evaluate the feasibility of a new product or service.</li>
+<li>Estimate minimum sales requirements.</li>
+<li>Assess the effect of changes in selling prices.</li>
+<li>Evaluate reductions in operating expenses.</li>
+<li>Compare different production or service delivery costs.</li>
+<li>Develop sales targets and business budgets.</li>
+<li>Assess how much sales can decline before losses begin.</li>
+</ul>
+
+<h2>Break-Even Analysis for Service Businesses</h2>
+
+<p>Service businesses can use appointments, billable hours, completed projects or other measurable service units instead of physical products.</p>
+
+<p>For example, a business may define one completed service as one unit. Its selling price represents the revenue received per service, and its variable cost includes expenses directly associated with delivering that service.</p>
+
+<p>The fixed costs should correspond to the same accounting period as the expected number of services delivered.</p>
+
+<h2>Limitations of Break-Even Analysis</h2>
+
+<ul>
+<li>Selling prices may change with demand or discounts.</li>
+<li>Variable costs may change with production volume.</li>
+<li>Fixed costs may increase when additional capacity is required.</li>
+<li>Different products may have different contribution margins.</li>
+<li>Inventory changes and unsold products are not modeled.</li>
+<li>Cash collection timing and working capital are not modeled.</li>
+<li>Income taxes are not calculated separately.</li>
+</ul>
+
+<p>For businesses with several products, a weighted average contribution margin may be useful if the sales mix remains stable. This calculator directly models a single product or service with constant per-unit economics.</p>
+
+<h2>Frequently Asked Questions</h2>
+
+<h3>Is break-even revenue the same as profit?</h3>
+
+<p>No. Break-even revenue is the amount of sales needed to cover costs. Operating profit at the theoretical break-even point is zero.</p>
+
+<h3>What is the difference between contribution margin and profit margin?</h3>
+
+<p>Contribution margin measures the amount remaining after variable costs. Operating profit margin also accounts for fixed operating costs.</p>
+
+<h3>Can I use annual instead of monthly fixed costs?</h3>
+
+<p>Yes. Select the annual accounting period and enter annual fixed costs, expected annual sales and annual target profit.</p>
+
+<h3>Can I enter zero fixed costs?</h3>
+
+<p>Yes. If contribution margin is positive and fixed costs are zero, the break-even quantity is zero.</p>
+
+<h3>Can I calculate the sales needed to earn a specific profit?</h3>
+
+<p>Yes. Enter your desired target profit. The calculator estimates the minimum whole units and corresponding sales revenue required.</p>
+
+<h3>Why is my margin of safety negative?</h3>
+
+<p>A negative margin of safety means your expected sales are below the theoretical break-even level.</p>
+
+<h3>Does the calculator convert currencies?</h3>
+
+<p>No. Currency selection changes the display format only. All monetary inputs must use the same currency.</p>
+
+<h3>Does the calculator save my business information?</h3>
+
+<p>No. The calculations run locally in your browser, and the calculator does not store your entered business figures.</p>
+
+<h2>Related Calculators</h2>
+
+<p>
+<a href="/profit-margin-calculator.html">Profit Margin Calculator</a> |
+<a href="/sales-tax-calculator.html">Sales Tax Calculator</a> |
+<a href="/discount-calculator.html">Discount Calculator</a> |
+<a href="/loan-payment-calculator.html">Loan Payment Calculator</a> |
+<a href="/percentage-calculator.html">Percentage Calculator</a> |
+<a href="/">Browse All Calculators</a>
+</p>
+
+<p><small>This calculator is provided for educational and business planning purposes. Actual business performance depends on market conditions, expenses, taxes and other factors.</small></p>
+
+</section>
+
+</main>
+
+<footer>
+<p>© 2026 Calculate All Things</p>
+<a href="/">Home</a>
+</footer>
+
+<script>
+
+const get=id=>document.getElementById(id);
+
+function money(value){
+
+return new Intl.NumberFormat("en-US",{
+style:"currency",
+currency:get("currency").value,
+minimumFractionDigits:2,
+maximumFractionDigits:2
+}).format(value);
+
+}
+
+function number(value){
+
+return value.toLocaleString("en-US",{
+maximumFractionDigits:4
+});
+
+}
+
+function percent(value){
+
+return value.toLocaleString("en-US",{
+minimumFractionDigits:2,
+maximumFractionDigits:2
+})+"%";
+
+}
+
+function read(id){
+
+const value=get(id).value.trim();
+
+return value===""?NaN:Number(value);
+
+}
+
+function put(id,value){
+
+get(id).textContent=value;
+
+}
+
+function invalidate(){
+
+get("results").hidden=true;
+get("error").textContent="";
+
+}
+
+function wholeCeil(value){
+
+const nearest=Math.round(value);
+
+const tolerance=Math.min(
+0.0000001,
+Number.EPSILON*Math.max(1,Math.abs(value))*4
+);
+
+return Math.abs(value-nearest)<=tolerance
+?nearest:Math.ceil(value);
+
+}
+
+function drawChart(fixed,price,variable,expected,breakEven,target){
+
+const svg=get("chart");
+
+svg.replaceChildren();
+
+const ns="http://www.w3.org/2000/svg";
+
+const width=720;
+const height=380;
+const left=110;
+const right=30;
+const top=25;
+const bottom=65;
+
+const plotWidth=width-left-right;
+const plotHeight=height-top-bottom;
+
+const xMax=Math.max(
+10,
+expected*1.2,
+breakEven*1.3,
+target*1.1
+);
+
+const yMax=Math.max(
+1,
+price*xMax,
+fixed+variable*xMax
+)*1.1;
+
+const x=value=>left+value/xMax*plotWidth;
+
+const y=value=>top+plotHeight-value/yMax*plotHeight;
+
+function element(tag,attributes,text){
+
+const node=document.createElementNS(ns,tag);
+
+Object.entries(attributes).forEach(([key,value])=>{
+
+node.setAttribute(key,String(value));
+
+});
+
+if(text!==undefined){
+
+node.textContent=text;
+
+}
+
+svg.appendChild(node);
+
+return node;
+
+}
+
+function line(x1,y1,x2,y2,color,strokeWidth=1,dash=""){
+
+element("line",{
+
+x1,y1,x2,y2,
+stroke:color,
+"stroke-width":strokeWidth,
+"stroke-dasharray":dash
+
+});
+
+}
+
+function label(xPosition,yPosition,text,anchor="middle"){
+
+element("text",{
+
+x:xPosition,
+y:yPosition,
+fill:"#193047",
+"font-size":12,
+"text-anchor":anchor
+
+},text);
+
+}
+
+function compact(value){
+
+return new Intl.NumberFormat("en-US",{
+notation:"compact",
+maximumFractionDigits:2
+}).format(value);
+
+}
+
+for(let i=0;i<=5;i++){
+
+const value=yMax*i/5;
+
+line(left,y(value),width-right,y(value),"#dce5ed");
+
+label(left-8,y(value)+4,compact(value),"end");
+
+}
+
+for(let i=0;i<=5;i++){
+
+const value=xMax*i/5;
+
+line(x(value),top,x(value),height-bottom,"#e5ebf0");
+
+label(x(value),height-bottom+20,compact(value));
+
+}
+
+line(left,top,left,height-bottom,"#193047",2);
+
+line(left,height-bottom,width-right,height-bottom,"#193047",2);
+
+line(x(0),y(0),x(xMax),y(price*xMax),"#187b42",3);
+
+line(x(0),y(fixed),x(xMax),y(fixed+variable*xMax),"#b93838",3);
+
+const breakY=price*breakEven;
+
+line(x(breakEven),y(0),x(breakEven),y(breakY),"#1463a5",1.5,"5 4");
+
+element("circle",{
+
+cx:x(breakEven),
+cy:y(breakY),
+r:6,
+fill:"#1463a5"
+
+});
+
+label(
+left+plotWidth/2,
+height-10,
+"Units sold"
+);
+
+element("text",{
+
+x:20,
+y:top+plotHeight/2,
+fill:"#193047",
+"font-size":12,
+"text-anchor":"middle",
+transform:"rotate(-90 20 "+(top+plotHeight/2)+")"
+
+},"Amount ("+get("currency").value+")");
+
+}
+
+function calculate(){
+
+invalidate();
+
+const fixed=read("fixed");
+const price=read("price");
+const variable=read("variable");
+const sales=read("sales");
+const target=read("target");
+
+const inputs=[fixed,price,variable,sales,target];
+
+if(inputs.some(value=>
+!Number.isFinite(value) ||
+value<0 ||
+value>1e12
+)){
+
+put("error","Enter valid nonnegative values within the supported range.");
+return;
+
+}
+
+if(!Number.isInteger(sales)){
+
+put("error","Expected units sold must be a whole number.");
+return;
+
+}
+
+if(price<=0){
+
+put("error","Selling price per unit must be greater than zero.");
+return;
+
+}
+
+const contribution=price-variable;
+
+const ratio=contribution/price;
+
+const revenue=price*sales;
+
+const variableTotal=variable*sales;
+
+const totalCosts=fixed+variableTotal;
+
+const totalContribution=contribution*sales;
+
+const profit=totalContribution-fixed;
+
+const profitMargin=revenue>0
+?profit/revenue*100:null;
+
+put("resultPeriod",get("period").selectedOptions[0].textContent);
+
+put("resultFixed",money(fixed));
+
+put("resultPrice",money(price));
+
+put("resultVariable",money(variable));
+
+put("contribution",money(contribution));
+
+put("contributionRatio",percent(ratio*100));
+
+put("resultSales",number(sales));
+
+put("salesRevenue",money(revenue));
+
+put("variableTotal",money(variableTotal));
+
+put("totalCosts",money(totalCosts));
+
+put("totalContribution",money(totalContribution));
+
+put("expectedProfit",money(profit));
+
+put("profit",money(profit));
+
+put("profitMargin",profitMargin===null
+?"Not applicable":percent(profitMargin));
+
+put("resultTarget",money(target));
+
+const breakFields=[
+"breakUnits",
+"breakRevenue",
+"exactUnits",
+"wholeUnits",
+"exactRevenue",
+"wholeRevenue",
+"safetyUnits",
+"safetyRevenue",
+"safetyPercent"
+];
+
+const targetFields=[
+"targetUnits",
+"requiredUnits",
+"requiredRevenue",
+"achievedProfit",
+"additionalUnits"
+];
+
+const warnings=[];
+
+get("chartContainer").hidden=true;
+
+if(contribution>0){
+
+const exactUnits=fixed/contribution;
+
+const units=wholeCeil(exactUnits);
+
+const exactRevenue=fixed/ratio;
+
+const wholeRevenue=units*price;
+
+const exactTarget=(fixed+target)/contribution;
+
+const requiredUnits=wholeCeil(exactTarget);
+
+if(!Number.isSafeInteger(units) ||
+!Number.isSafeInteger(requiredUnits) ||
+!Number.isFinite(exactRevenue)){
+
+put("error","The calculated sales quantities exceed the supported numerical range.");
+return;
+
+}
+
+const requiredRevenue=requiredUnits*price;
+
+const achievedProfit=requiredUnits*contribution-fixed;
+
+const safetyUnits=sales-exactUnits;
+
+const safetyRevenue=revenue-exactRevenue;
+
+const safetyPercent=revenue>0
+?safetyRevenue/revenue*100:null;
+
+put("breakUnits",number(units));
+
+put("breakRevenue",money(exactRevenue));
+
+put("exactUnits",number(exactUnits));
+
+put("wholeUnits",number(units));
+
+put("exactRevenue",money(exactRevenue));
+
+put("wholeRevenue",money(wholeRevenue));
+
+put("safetyUnits",number(safetyUnits));
+
+put("safetyRevenue",money(safetyRevenue));
+
+put("safetyPercent",safetyPercent===null
+?"Not applicable":percent(safetyPercent));
+
+put("targetUnits",number(requiredUnits));
+
+put("requiredUnits",number(requiredUnits));
+
+put("requiredRevenue",money(requiredRevenue));
+
+put("achievedProfit",money(achievedProfit));
+
+put("additionalUnits",number(
+Math.max(0,requiredUnits-sales)
+));
+
+drawChart(
+fixed,
+price,
+variable,
+sales,
+exactUnits,
+requiredUnits
+);
+
+get("chartContainer").hidden=false;
+
+if(profit<0){
+
+warnings.push(
+"Expected sales are below the break-even level."
+);
+
+}
+
+}else{
+
+breakFields.forEach(id=>put(id,"Not achievable"));
+
+targetFields.forEach(id=>put(id,"Not achievable"));
+
+["safetyUnits","safetyRevenue","safetyPercent"].forEach(
+id=>put(id,"Not applicable")
+);
+
+if(fixed===0){
+
+put("breakUnits","0");
+
+put("breakRevenue",money(0));
+
+put("exactUnits","0");
+
+put("wholeUnits","0");
+
+put("exactRevenue",money(0));
+
+put("wholeRevenue",money(0));
+
+if(target===0){
+
+put("targetUnits","0");
+
+put("requiredUnits","0");
+
+put("requiredRevenue",money(0));
+
+put("achievedProfit",money(0));
+
+put("additionalUnits","0");
+
+}
+
+}
+
+if(contribution===0 && fixed===0){
+
+warnings.push(
+"Fixed costs and contribution margin are zero. Every sales volume breaks even, but a positive profit cannot be achieved."
+);
+
+}else if(contribution===0){
+
+warnings.push(
+"The selling price equals the variable cost. Sales do not contribute toward covering fixed costs."
+);
+
+}else{
+
+warnings.push(
+"The selling price is below the variable cost. Each additional sale increases the operating loss. No positive sales volume can produce a profit under these assumptions."
+);
+
+}
+
+}
+
+put("warning",warnings.join(" "));
+
+get("warning").hidden=warnings.length===0;
+
+get("results").hidden=false;
+
+}
+
+function resetCalculator(){
+
+get("currency").value="USD";
+get("period").value="month";
+get("fixed").value=5000;
+get("price").value=50;
+get("variable").value=30;
+get("sales").value=400;
+get("target").value=3000;
+
+calculate();
+
+}
+
+[
+"currency",
+"period",
+"fixed",
+"price",
+"variable",
+"sales",
+"target"
+].forEach(id=>{
+
+get(id).addEventListener("input",invalidate);
+get(id).addEventListener("change",invalidate);
+
+});
+
+resetCalculator();
+
+</script>
+
+</body>
+</html>
