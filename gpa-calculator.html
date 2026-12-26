@@ -1,0 +1,770 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GPA Calculator – Semester and Cumulative GPA | Calculate All Things</title>
+<meta name="description" content="Calculate semester and cumulative GPA using course grades, credit hours and a 4.0 grading scale. Free GPA calculator with formulas and worked examples.">
+<link rel="canonical" href="https://calculateallthings.com/gpa-calculator.html">
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f7fb;color:#193047;line-height:1.7}
+header{background:#123c69;color:white;text-align:center;padding:25px}
+header h1{margin:0}
+nav{background:white;text-align:center;padding:15px}
+nav a{color:#145b9b;margin:8px;text-decoration:none}
+main{max-width:950px;margin:25px auto;padding:0 15px}
+.card{background:white;border-radius:12px;padding:25px;margin-bottom:22px;box-shadow:0 3px 15px #123c6915}
+h2,h3{color:#123c69}
+label{display:block;font-weight:bold;margin-top:12px}
+input,select{width:100%;padding:11px;border:1px solid #aebfcd;border-radius:7px;font-size:16px}
+button{background:#1463a5;color:white;border:0;border-radius:7px;padding:12px;font-size:16px;cursor:pointer}
+button:hover{filter:brightness(.9)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.calculate{background:#27854b;flex:1}
+.remove{background:#b93838;padding:8px;font-size:14px}
+.reset{background:#526779}
+table{width:100%;border-collapse:collapse}
+td,th{padding:10px;border-bottom:1px solid #ddd;text-align:left}
+th{background:#123c69;color:white}
+.table-wrap{overflow-x:auto}
+.course-table{min-width:490px}
+.result{background:#eaf5ff;padding:20px;border-radius:10px;margin-top:20px}
+.summary{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.metric{background:white;border-radius:9px;padding:15px;text-align:center}
+.metric strong{display:block;font-size:32px;color:#123c69}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+#error{color:#b00020}
+footer{text-align:center;padding:25px;color:#526779}
+a{color:#145b9b}
+[hidden]{display:none!important}
+@media(max-width:600px){
+.card{padding:15px}
+.fields{grid-template-columns:1fr}
+.metric strong{font-size:26px}
+td,th{padding:8px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>GPA Calculator</h1>
+<p>Calculate All Things</p>
+</header>
+
+<nav>
+<a href="/">Home</a>
+<a href="/scientific-calculator.html">Scientific Calculator</a>
+<a href="/percentage-calculator.html">Percentage Calculator</a>
+</nav>
+
+<main>
+
+<section class="card">
+
+<h2>Semester and Cumulative GPA Calculator</h2>
+
+<p>Calculate your grade point average using individual course grades and credit hours. Enter your previous academic record to estimate your updated cumulative GPA.</p>
+
+<label for="scale">Grading Scale</label>
+
+<select id="scale" onchange="updateScale()">
+<option value="plus">4.0 Scale with Plus and Minus Grades</option>
+<option value="standard">4.0 Scale without Plus and Minus Grades</option>
+</select>
+
+<h3>Current Semester Courses</h3>
+
+<div class="table-wrap">
+
+<table class="course-table">
+<thead>
+<tr>
+<th>Course Name</th>
+<th>Credit Hours</th>
+<th>Grade</th>
+<th>Remove</th>
+</tr>
+</thead>
+<tbody id="courses"></tbody>
+</table>
+
+</div>
+
+<div class="actions">
+<button type="button" onclick="addCourse()">+ Add Course</button>
+</div>
+
+<h3>Previous Academic Record (Optional)</h3>
+
+<p>Enter your cumulative GPA and GPA-bearing credit hours completed before the current semester. Leave both at zero if calculating your first semester.</p>
+
+<div class="fields">
+
+<div>
+<label for="previousGpa">Previous Cumulative GPA</label>
+<input id="previousGpa" type="number" min="0" max="4" step="0.001" value="0">
+</div>
+
+<div>
+<label for="previousCredits">Previous GPA Credit Hours</label>
+<input id="previousCredits" type="number" min="0" step="0.5" value="0">
+</div>
+
+</div>
+
+<div class="actions">
+<button type="button" class="calculate" onclick="calculateGpa()">Calculate GPA</button>
+<button type="button" class="reset" onclick="resetCalculator()">Reset</button>
+</div>
+
+<p id="error" role="alert"></p>
+
+<div id="results" class="result" aria-live="polite" hidden>
+
+<h3>Your GPA Results</h3>
+
+<div class="summary">
+
+<div class="metric">
+Semester GPA
+<strong id="semesterGpa"></strong>
+Out of 4.0
+</div>
+
+<div class="metric">
+Cumulative GPA
+<strong id="cumulativeGpa"></strong>
+Out of 4.0
+</div>
+
+</div>
+
+<div class="table-wrap">
+
+<table>
+<thead>
+<tr><th>Description</th><th>Result</th></tr>
+</thead>
+<tbody>
+<tr><td>Courses Included in GPA</td><td id="courseCount"></td></tr>
+<tr><td>Current Semester GPA Credit Hours</td><td id="semesterCredits"></td></tr>
+<tr><td>Current Semester Quality Points</td><td id="semesterPoints"></td></tr>
+<tr><td>Previous GPA</td><td id="oldGpa"></td></tr>
+<tr><td>Previous GPA Credit Hours</td><td id="oldCredits"></td></tr>
+<tr><td>Estimated Previous Quality Points</td><td id="oldPoints"></td></tr>
+<tr><td>Total Cumulative GPA Credit Hours</td><td id="totalCredits"></td></tr>
+<tr><td>Total Estimated Quality Points</td><td id="totalPoints"></td></tr>
+<tr><td>Change in Cumulative GPA</td><td id="gpaChange"></td></tr>
+</tbody>
+</table>
+
+</div>
+
+<h3>Course Breakdown</h3>
+
+<div class="table-wrap">
+
+<table>
+<thead>
+<tr>
+<th>Course</th>
+<th>Credits</th>
+<th>Grade</th>
+<th>Grade Points</th>
+<th>Quality Points</th>
+</tr>
+</thead>
+<tbody id="breakdown"></tbody>
+</table>
+
+</div>
+
+<p><small>Results are estimates based on the selected grading scale. Your institution may use different grade-point values, rounding rules or course inclusion policies.</small></p>
+
+</div>
+
+</section>
+
+<section class="card">
+
+<h2>What Is GPA?</h2>
+
+<p>Grade point average, commonly known as GPA, is a numerical measure of academic performance. It combines course grades and credit hours into a single weighted average.</p>
+
+<p>Many colleges and universities in the United States use a 4.0 grading scale. However, grading systems differ between institutions and countries.</p>
+
+<h2>GPA Formula</h2>
+
+<p><strong>Quality Points = Course Grade Points × Course Credit Hours</strong></p>
+
+<p><strong>GPA = Total Quality Points ÷ Total GPA Credit Hours</strong></p>
+
+<p>A course carrying four credit hours has twice the influence on GPA as a course carrying two credit hours when both are included in the calculation.</p>
+
+<h2>Standard 4.0 Grading Scale</h2>
+
+<p>This calculator uses the following common grade-point values. The selected scale determines whether plus and minus grades are available.</p>
+
+<div class="table-wrap">
+
+<table>
+<tr><th>Letter Grade</th><th>Grade Points</th></tr>
+<tr><td>A+</td><td>4.00</td></tr>
+<tr><td>A</td><td>4.00</td></tr>
+<tr><td>A−</td><td>3.70</td></tr>
+<tr><td>B+</td><td>3.30</td></tr>
+<tr><td>B</td><td>3.00</td></tr>
+<tr><td>B−</td><td>2.70</td></tr>
+<tr><td>C+</td><td>2.30</td></tr>
+<tr><td>C</td><td>2.00</td></tr>
+<tr><td>C−</td><td>1.70</td></tr>
+<tr><td>D+</td><td>1.30</td></tr>
+<tr><td>D</td><td>1.00</td></tr>
+<tr><td>D−</td><td>0.70</td></tr>
+<tr><td>F</td><td>0.00</td></tr>
+</table>
+
+</div>
+
+<p>Some universities award 4.33 points for an A+ or use values such as 3.67 instead of 3.70 for an A−. Those alternative scales are not supported by this calculator.</p>
+
+<h2>Worked Example: Semester GPA</h2>
+
+<p>A student completes four courses during a semester.</p>
+
+<div class="table-wrap">
+
+<table>
+<tr>
+<th>Course</th>
+<th>Credits</th>
+<th>Grade</th>
+<th>Quality Points</th>
+</tr>
+<tr><td>Mathematics</td><td>3</td><td>A</td><td>12.0</td></tr>
+<tr><td>Biology</td><td>4</td><td>B+</td><td>13.2</td></tr>
+<tr><td>English</td><td>3</td><td>A−</td><td>11.1</td></tr>
+<tr><td>History</td><td>2</td><td>B</td><td>6.0</td></tr>
+<tr><td><strong>Total</strong></td><td><strong>12</strong></td><td></td><td><strong>42.3</strong></td></tr>
+</table>
+
+</div>
+
+<p>Semester GPA = 42.3 ÷ 12 = 3.525.</p>
+
+<p>The semester GPA rounded to two decimal places is <strong>3.53</strong>.</p>
+
+<h2>How to Calculate Cumulative GPA</h2>
+
+<p>Cumulative GPA measures academic performance across all included semesters rather than a single academic term.</p>
+
+<p><strong>Previous Quality Points = Previous GPA × Previous GPA Credit Hours</strong></p>
+
+<p><strong>Cumulative GPA = (Previous Quality Points + Current Quality Points) ÷ Combined GPA Credit Hours</strong></p>
+
+<h3>Worked Example: Cumulative GPA</h3>
+
+<p>A student has a previous cumulative GPA of 3.20 across 30 GPA credit hours. During the current semester, the student earns 42.3 quality points across 12 credit hours.</p>
+
+<div class="table-wrap">
+
+<table>
+<tr><th>Description</th><th>Value</th></tr>
+<tr><td>Previous GPA</td><td>3.20</td></tr>
+<tr><td>Previous credit hours</td><td>30</td></tr>
+<tr><td>Previous quality points</td><td>96.0</td></tr>
+<tr><td>Current semester credit hours</td><td>12</td></tr>
+<tr><td>Current semester quality points</td><td>42.3</td></tr>
+<tr><td>Total credit hours</td><td>42</td></tr>
+<tr><td>Total quality points</td><td>138.3</td></tr>
+<tr><td><strong>Cumulative GPA</strong></td><td><strong>3.29</strong></td></tr>
+</table>
+
+</div>
+
+<p>The updated cumulative GPA is approximately 3.292857, displayed as 3.29.</p>
+
+<h2>Semester GPA Versus Cumulative GPA</h2>
+
+<p>Semester GPA reflects academic performance during a particular semester. Cumulative GPA combines the GPA-bearing coursework completed across multiple semesters.</p>
+
+<p>Students may achieve a high semester GPA while having a lower cumulative GPA because previous academic results continue to influence the overall average.</p>
+
+<h2>Why Credit Hours Matter</h2>
+
+<p>Consider a student who earns an A in a one-credit course and a C in a four-credit course.</p>
+
+<p>The first course contributes 4 quality points. The second course contributes 8 quality points.</p>
+
+<p>The combined GPA is 12 divided by 5, or 2.40. Simply averaging the two letter-grade values would incorrectly produce 3.00.</p>
+
+<h2>Courses That May Be Excluded from GPA</h2>
+
+<p>Academic institutions may exclude certain courses from GPA calculations, depending on their policies.</p>
+
+<ul>
+<li>Pass or fail courses.</li>
+<li>Withdrawn courses.</li>
+<li>Audited courses.</li>
+<li>Incomplete courses awaiting a final grade.</li>
+<li>Certain transfer credits.</li>
+<li>Repeated courses covered by grade replacement policies.</li>
+</ul>
+
+<p>Use the Exclude from GPA option for courses that your institution does not include. An F grade is not automatically excluded.</p>
+
+<h2>How to Improve Your GPA</h2>
+
+<ul>
+<li>Develop a consistent study schedule.</li>
+<li>Review course requirements and assessment deadlines.</li>
+<li>Seek academic support when difficulties arise.</li>
+<li>Use practice questions and active recall techniques.</li>
+<li>Monitor progress throughout the semester.</li>
+<li>Discuss repeated-course and grade replacement policies with an academic adviser.</li>
+</ul>
+
+<h2>Common GPA Calculation Mistakes</h2>
+
+<ul>
+<li>Averaging letter grades without accounting for credit hours.</li>
+<li>Using the wrong institutional grading scale.</li>
+<li>Including courses that do not contribute to GPA.</li>
+<li>Excluding failed courses that should count toward GPA.</li>
+<li>Using earned credits instead of GPA-bearing attempted credits.</li>
+<li>Rounding intermediate calculations too early.</li>
+<li>Averaging semester GPAs without weighting their credit hours.</li>
+</ul>
+
+<h2>Frequently Asked Questions</h2>
+
+<h3>What is the highest GPA supported by this calculator?</h3>
+<p>The maximum GPA is 4.0. Weighted high school grading scales and institutional scales above 4.0 are not supported.</p>
+
+<h3>Can I calculate GPA for only one course?</h3>
+<p>Yes. Enter the course grade and credit hours, then remove or exclude the remaining courses.</p>
+
+<h3>Can I enter fractional credit hours?</h3>
+<p>Yes. Positive fractional credit hours are supported.</p>
+
+<h3>Does an F grade count toward GPA?</h3>
+<p>Generally, an F contributes zero quality points while its GPA-bearing credit hours remain in the denominator. Institutional policies may differ.</p>
+
+<h3>Can I calculate my cumulative GPA?</h3>
+<p>Yes. Enter your previous cumulative GPA and GPA-bearing credit hours along with your current semester courses.</p>
+
+<h3>Does the calculator support international grading systems?</h3>
+<p>This calculator supports the specified US-style 4.0 grading scales. It does not automatically convert UK degree classifications, international percentages or other national grading systems.</p>
+
+<h3>Does the calculator account for repeated courses?</h3>
+<p>No automatic grade replacement is performed. Enter previous academic totals that reflect your institution's applicable repeated-course policy.</p>
+
+<h3>Why might my official GPA be slightly different?</h3>
+<p>Your institution may use different grade-point values, retain more decimal places, apply different rounding rules or include different courses. Entering an already rounded previous GPA can also introduce a small difference.</p>
+
+<h3>Does this calculator save my academic information?</h3>
+<p>No. The GPA calculation is performed in your browser, and this calculator does not store your course entries or academic record.</p>
+
+<h2>Related Calculators</h2>
+
+<p>
+<a href="/scientific-calculator.html">Scientific Calculator</a> |
+<a href="/percentage-calculator.html">Percentage Calculator</a> |
+<a href="/time-duration-calculator.html">Time Duration Calculator</a> |
+<a href="/date-difference-calculator.html">Date Difference Calculator</a> |
+<a href="/">Browse All Calculators</a>
+</p>
+
+<p><small>This calculator is provided for educational planning. Consult your institution's official transcript and grading policies for authoritative academic results.</small></p>
+
+</section>
+
+</main>
+
+<footer>
+<p>© 2026 Calculate All Things</p>
+<a href="/">Home</a>
+</footer>
+
+<script>
+
+const get = id => document.getElementById(id);
+
+const plusScale = {
+"A+":4.0,
+"A":4.0,
+"A-":3.7,
+"B+":3.3,
+"B":3.0,
+"B-":2.7,
+"C+":2.3,
+"C":2.0,
+"C-":1.7,
+"D+":1.3,
+"D":1.0,
+"D-":0.7,
+"F":0
+};
+
+const standardScale = {
+"A":4.0,
+"B":3.0,
+"C":2.0,
+"D":1.0,
+"F":0
+};
+
+function currentScale(){
+return get("scale").value === "plus"
+? plusScale : standardScale;
+}
+
+function invalidate(){
+get("results").hidden=true;
+get("error").textContent="";
+}
+
+function populateGrades(select,selected="A"){
+
+select.replaceChildren();
+
+Object.entries(currentScale()).forEach(([grade,points])=>{
+
+const option=document.createElement("option");
+
+option.value=grade;
+option.textContent=grade+" ("+points.toFixed(2)+")";
+
+select.appendChild(option);
+
+});
+
+const excluded=document.createElement("option");
+excluded.value="exclude";
+excluded.textContent="Exclude from GPA";
+select.appendChild(excluded);
+
+if(selected==="exclude" ||
+Object.prototype.hasOwnProperty.call(currentScale(),selected)){
+
+select.value=selected;
+
+}else{
+
+select.value="exclude";
+
+}
+
+}
+
+function addCourse(name="",credits=3,grade="A"){
+
+const tbody=get("courses");
+
+if(tbody.rows.length>=100){
+
+get("error").textContent="A maximum of 100 courses is supported.";
+return;
+
+}
+
+const row=tbody.insertRow();
+
+const nameInput=document.createElement("input");
+nameInput.type="text";
+nameInput.placeholder="Course name";
+nameInput.value=name;
+nameInput.setAttribute("aria-label","Course name");
+
+const creditInput=document.createElement("input");
+creditInput.type="number";
+creditInput.min="0";
+creditInput.step="any";
+creditInput.value=credits;
+creditInput.setAttribute("aria-label","Course credit hours");
+
+const gradeSelect=document.createElement("select");
+gradeSelect.setAttribute("aria-label","Course grade");
+populateGrades(gradeSelect,grade);
+
+const removeButton=document.createElement("button");
+removeButton.type="button";
+removeButton.className="remove";
+removeButton.textContent="Remove";
+
+removeButton.onclick=()=>{
+
+row.remove();
+invalidate();
+
+};
+
+nameInput.addEventListener("input",invalidate);
+creditInput.addEventListener("input",invalidate);
+gradeSelect.addEventListener("change",invalidate);
+
+row.insertCell().appendChild(nameInput);
+row.insertCell().appendChild(creditInput);
+row.insertCell().appendChild(gradeSelect);
+row.insertCell().appendChild(removeButton);
+
+invalidate();
+
+}
+
+function updateScale(){
+
+const selects=get("courses").querySelectorAll("select");
+
+let changed=false;
+
+selects.forEach(select=>{
+
+const previous=select.value;
+
+populateGrades(select,previous);
+
+if(previous!=="exclude" && select.value==="exclude"){
+changed=true;
+}
+
+});
+
+invalidate();
+
+if(changed){
+
+get("error").textContent=
+"Some previous grades are unavailable on the selected scale. Review excluded courses and select their correct grades.";
+
+}
+
+}
+
+function readNumber(input){
+
+const value=input.value.trim();
+
+return value==="" ? NaN : Number(value);
+
+}
+
+function rounded(value,digits=2){
+
+const factor=10**digits;
+
+return (
+Math.round((value+Number.EPSILON)*factor)/factor
+).toFixed(digits);
+
+}
+
+function formatNumber(value){
+
+return value.toLocaleString("en-US",{
+maximumFractionDigits:4
+});
+
+}
+
+function calculateGpa(){
+
+invalidate();
+
+function fail(message){
+
+get("error").textContent=message;
+
+}
+
+const previousGpa=readNumber(get("previousGpa"));
+const previousCredits=readNumber(get("previousCredits"));
+
+if(!Number.isFinite(previousGpa) ||
+previousGpa<0 ||
+previousGpa>4 ||
+!Number.isFinite(previousCredits) ||
+previousCredits<0){
+
+fail("Enter a previous GPA between 0 and 4 and nonnegative previous credit hours.");
+return;
+
+}
+
+if(previousCredits===0 && previousGpa!==0){
+
+fail("Enter previous GPA credit hours or set the previous GPA to zero.");
+return;
+
+}
+
+let credits=0;
+let points=0;
+
+const records=[];
+const rows=Array.from(get("courses").rows);
+const scale=currentScale();
+
+for(let i=0;i<rows.length;i++){
+
+const row=rows[i];
+
+const name=row.cells[0].querySelector("input").value.trim()
+|| "Course "+(i+1);
+
+const hours=readNumber(
+row.cells[1].querySelector("input")
+);
+
+const grade=row.cells[2].querySelector("select").value;
+
+if(grade==="exclude"){
+continue;
+}
+
+if(!Number.isFinite(hours) || hours<=0){
+
+fail("Enter positive credit hours for "+name+".");
+return;
+
+}
+
+if(!Object.prototype.hasOwnProperty.call(scale,grade)){
+
+fail("Select a valid grade for "+name+".");
+return;
+
+}
+
+const gradePoints=scale[grade];
+const qualityPoints=hours*gradePoints;
+
+credits+=hours;
+points+=qualityPoints;
+
+records.push({
+name,
+hours,
+grade,
+gradePoints,
+qualityPoints
+});
+
+}
+
+if(credits<=0){
+
+fail("Add at least one GPA-bearing course with positive credit hours.");
+return;
+
+}
+
+const semesterGpa=points/credits;
+
+const previousPoints=previousGpa*previousCredits;
+
+const totalCredits=credits+previousCredits;
+
+const totalPoints=points+previousPoints;
+
+const cumulativeGpa=totalPoints/totalCredits;
+
+const change=cumulativeGpa-previousGpa;
+
+if(![
+credits,
+points,
+semesterGpa,
+previousPoints,
+totalCredits,
+totalPoints,
+cumulativeGpa
+].every(Number.isFinite)){
+
+fail("The entered credit hours produce values outside the supported range.");
+return;
+
+}
+
+get("semesterGpa").textContent=rounded(semesterGpa);
+get("cumulativeGpa").textContent=rounded(cumulativeGpa);
+
+get("courseCount").textContent=records.length;
+get("semesterCredits").textContent=formatNumber(credits);
+get("semesterPoints").textContent=formatNumber(points);
+
+get("oldGpa").textContent=
+previousCredits>0 ? rounded(previousGpa,3) : "Not applicable";
+
+get("oldCredits").textContent=formatNumber(previousCredits);
+
+get("oldPoints").textContent=formatNumber(previousPoints);
+
+get("totalCredits").textContent=formatNumber(totalCredits);
+
+get("totalPoints").textContent=formatNumber(totalPoints);
+
+get("gpaChange").textContent=
+previousCredits>0
+? (change>0?"+":"")+rounded(change,3)
+: "Not applicable";
+
+const breakdown=get("breakdown");
+
+breakdown.replaceChildren();
+
+records.forEach(record=>{
+
+const row=breakdown.insertRow();
+
+[
+record.name,
+formatNumber(record.hours),
+record.grade,
+rounded(record.gradePoints),
+formatNumber(record.qualityPoints)
+].forEach(value=>{
+
+row.insertCell().textContent=value;
+
+});
+
+});
+
+get("results").hidden=false;
+
+}
+
+function resetCalculator(){
+
+get("courses").replaceChildren();
+
+get("scale").value="plus";
+
+get("previousGpa").value=0;
+get("previousCredits").value=0;
+
+addCourse("Mathematics",3,"A");
+addCourse("Biology",4,"B+");
+addCourse("English",3,"A-");
+addCourse("History",2,"B");
+
+invalidate();
+
+}
+
+get("previousGpa").addEventListener("input",invalidate);
+get("previousCredits").addEventListener("input",invalidate);
+
+resetCalculator();
+calculateGpa();
+
+</script>
+
+</body>
+</html>
