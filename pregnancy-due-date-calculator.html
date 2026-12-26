@@ -1,0 +1,967 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pregnancy Due Date Calculator – Gestational Age and Pregnancy Milestones | Calculate All Things</title>
+<meta name="description" content="Estimate your pregnancy due date, gestational age, trimester and pregnancy milestones using your last menstrual period, conception date, ultrasound dating or IVF transfer date.">
+<link rel="canonical" href="https://calculateallthings.com/pregnancy-due-date-calculator.html">
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f7fb;color:#193047;line-height:1.7}
+header{background:#123c69;color:white;text-align:center;padding:25px}
+header h1{margin:0}
+nav{background:white;text-align:center;padding:15px}
+nav a{color:#145b9b;margin:8px;text-decoration:none}
+main{max-width:950px;margin:25px auto;padding:0 15px}
+.card{background:white;border-radius:12px;padding:25px;margin-bottom:22px;box-shadow:0 3px 15px #123c6915}
+h2,h3{color:#123c69}
+label{display:block;font-weight:bold;margin-top:12px}
+input,select{width:100%;padding:12px;border:1px solid #aebfcd;border-radius:7px;font-size:16px}
+button{background:#1463a5;color:white;border:0;border-radius:7px;padding:12px;font-size:16px;cursor:pointer}
+button:hover{filter:brightness(.9)}
+.actions{display:flex;gap:10px;margin-top:20px}
+.calculate{background:#27854b;flex:1}
+.reset{background:#526779}
+.fields,.summary{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.result{background:#eaf5ff;padding:20px;border-radius:10px;margin-top:20px}
+.metric{background:white;border-radius:9px;padding:18px;text-align:center}
+.metric strong{display:block;font-size:25px;color:#123c69}
+table{width:100%;border-collapse:collapse;margin:15px 0}
+td,th{padding:12px;border-bottom:1px solid #ddd;text-align:left}
+th{background:#123c69;color:white}
+.table-wrap{overflow-x:auto}
+.notice{background:#fff5df;padding:15px;border-radius:8px;margin-top:15px}
+#error{color:#b00020}
+.track{height:25px;background:#dce5ed;border-radius:8px;overflow:hidden}
+.progress{height:100%;background:#27854b;border-radius:8px}
+.progress-label{display:flex;justify-content:space-between;font-size:14px}
+footer{text-align:center;padding:25px;color:#526779}
+a{color:#145b9b}
+[hidden]{display:none!important}
+@media(max-width:600px){
+.card{padding:15px}
+.fields,.summary{grid-template-columns:1fr}
+td,th{padding:8px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>Pregnancy Due Date Calculator</h1>
+<p>Calculate All Things</p>
+</header>
+
+<nav>
+<a href="/">Home</a>
+<a href="/date-difference-calculator.html">Date Difference Calculator</a>
+<a href="/age-calculator.html">Age Calculator</a>
+</nav>
+
+<main>
+
+<section class="card">
+
+<h2>Calculate Your Estimated Due Date</h2>
+
+<p>Estimate your expected delivery date, gestational age, current trimester and important pregnancy milestones.</p>
+
+<p>Pregnancy dating is an estimate. Your healthcare professional may establish or revise your due date using your clinical history, ultrasound findings or assisted reproduction records.</p>
+
+<label for="method">Pregnancy Dating Method</label>
+
+<select id="method" onchange="changeMethod()">
+<option value="lmp">First day of last menstrual period</option>
+<option value="conception">Known conception date</option>
+<option value="ultrasound">Ultrasound gestational age</option>
+<option value="ivf">IVF embryo transfer date</option>
+<option value="due">Established estimated due date</option>
+</select>
+
+<div id="lmpFields" class="fields">
+
+<div>
+<label for="lmp">First Day of Last Menstrual Period</label>
+<input id="lmp" type="date">
+</div>
+
+<div>
+<label for="cycle">Average Menstrual Cycle Length (Days)</label>
+<input id="cycle" type="number" min="21" max="45" step="1" value="28">
+</div>
+
+</div>
+
+<div id="conceptionFields" hidden>
+
+<label for="conception">Known Conception Date</label>
+<input id="conception" type="date">
+
+</div>
+
+<div id="ultrasoundFields" hidden>
+
+<label for="scanDate">Date of Ultrasound</label>
+<input id="scanDate" type="date">
+
+<div class="fields">
+
+<div>
+<label for="scanWeeks">Gestational Age – Completed Weeks</label>
+<input id="scanWeeks" type="number" min="0" max="42" step="1" value="12">
+</div>
+
+<div>
+<label for="scanDays">Additional Days</label>
+<input id="scanDays" type="number" min="0" max="6" step="1" value="0">
+</div>
+
+</div>
+
+</div>
+
+<div id="ivfFields" class="fields" hidden>
+
+<div>
+<label for="transfer">Embryo Transfer Date</label>
+<input id="transfer" type="date">
+</div>
+
+<div>
+<label for="embryo">Embryo Age at Transfer</label>
+<select id="embryo">
+<option value="3">Day 3 embryo</option>
+<option value="5" selected>Day 5 embryo</option>
+<option value="6">Day 6 embryo</option>
+</select>
+</div>
+
+</div>
+
+<div id="dueFields" hidden>
+
+<label for="knownDue">Established Estimated Due Date</label>
+<input id="knownDue" type="date">
+
+</div>
+
+<label for="asOf">Calculate Gestational Age As Of</label>
+<input id="asOf" type="date">
+
+<p><small>Today's date is selected automatically. You may choose another date to estimate gestational age on that date.</small></p>
+
+<div class="actions">
+<button type="button" class="calculate" onclick="calculate()">Calculate Due Date</button>
+<button type="button" class="reset" onclick="resetCalculator()">Reset</button>
+</div>
+
+<p id="error" role="alert"></p>
+
+<div id="results" class="result" aria-live="polite" hidden>
+
+<h3>Your Estimated Pregnancy Dates</h3>
+
+<div class="summary">
+
+<div class="metric">
+Estimated Due Date
+<strong id="resultDue"></strong>
+</div>
+
+<div class="metric">
+Estimated Gestational Age
+<strong id="gestation"></strong>
+</div>
+
+<div class="metric">
+Pregnancy Trimester
+<strong id="trimester"></strong>
+</div>
+
+<div class="metric">
+Time Until Estimated Due Date
+<strong id="remaining"></strong>
+</div>
+
+</div>
+
+<h3>Pregnancy Progress Toward 40 Weeks</h3>
+
+<div class="track">
+<div id="progress" class="progress"></div>
+</div>
+
+<div class="progress-label">
+<span>0 weeks</span>
+<strong id="progressPercent"></strong>
+<span>40 weeks</span>
+</div>
+
+<p><small>This progress indicator represents elapsed gestational time, not fetal development or pregnancy health.</small></p>
+
+<h3>Pregnancy Dating Summary</h3>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Description</th><th>Estimated Result</th></tr>
+</thead>
+<tbody>
+<tr><td>Dating method</td><td id="resultMethod"></td></tr>
+<tr><td>Assessment date</td><td id="resultAsOf"></td></tr>
+<tr><td>Estimated gestational starting date</td><td id="resultStart"></td></tr>
+<tr><td>Estimated conception date</td><td id="resultConception"></td></tr>
+<tr><td>Estimated due date</td><td id="resultDueTable"></td></tr>
+<tr><td>Gestational age in completed weeks and days</td><td id="resultGestation"></td></tr>
+<tr><td>Total gestational days</td><td id="resultDays"></td></tr>
+<tr><td>Pregnancy trimester</td><td id="resultTrimester"></td></tr>
+<tr><td>Days until estimated due date</td><td id="resultRemaining"></td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>Estimated Pregnancy Milestones</h3>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Milestone</th>
+<th>Gestational Age</th>
+<th>Estimated Date</th>
+</tr>
+</thead>
+<tbody id="milestones"></tbody>
+</table>
+</div>
+
+<p><small>These dates are calculated milestones, not recommendations for scheduling medical appointments, screening tests or delivery.</small></p>
+
+<p id="warning" class="notice" hidden></p>
+
+<p class="notice">
+<strong>Medical disclaimer:</strong> This calculator provides educational estimates only. It cannot confirm pregnancy, fetal viability, fetal health or the actual date of delivery. Follow the pregnancy dating and prenatal care recommendations of your healthcare professional.
+</p>
+
+</div>
+
+</section>
+
+<section class="card">
+
+<h2>What Is an Estimated Due Date?</h2>
+
+<p>An estimated due date, also called an estimated date of delivery or EDD, is the date on which a pregnancy reaches approximately 40 completed weeks of gestation.</p>
+
+<p>It provides a reference point for prenatal care, pregnancy monitoring and assessment of gestational age. It is not a guarantee that delivery will occur on that date.</p>
+
+<h2>How Is a Pregnancy Due Date Calculated?</h2>
+
+<h3>Last Menstrual Period Method</h3>
+
+<p>The traditional method estimates the due date by adding 280 days, or 40 weeks, to the first day of the last menstrual period.</p>
+
+<p><strong>Estimated Due Date = First Day of Last Menstrual Period + 280 Days</strong></p>
+
+<p>This calculation assumes a regular 28-day menstrual cycle with ovulation occurring approximately 14 days after the menstrual period begins.</p>
+
+<h3>Adjustment for Menstrual Cycle Length</h3>
+
+<p>For regular menstrual cycles that differ from 28 days, this calculator offers an approximate adjustment.</p>
+
+<p><strong>Adjusted Due Date = LMP + 280 Days + (Cycle Length − 28 Days)</strong></p>
+
+<p>For example, a regular 30-day cycle shifts the estimated due date two days later. A regular 26-day cycle shifts it two days earlier.</p>
+
+<p>This adjustment assumes that differences in cycle length reflect differences in ovulation timing. It may be unreliable in people with irregular menstrual cycles or uncertain menstrual dates.</p>
+
+<h3>Known Conception Date Method</h3>
+
+<p>When the conception date is reliably known, an estimated due date can be calculated by adding approximately 266 days, or 38 weeks.</p>
+
+<p><strong>Estimated Due Date = Conception Date + 266 Days</strong></p>
+
+<p>The date of sexual intercourse is not necessarily the date of fertilization. Conception dates are often uncertain in naturally conceived pregnancies.</p>
+
+<h3>Ultrasound Dating Method</h3>
+
+<p>An ultrasound examination can estimate gestational age using fetal measurements. First-trimester ultrasound is generally the most accurate ultrasound method for establishing or confirming gestational age.</p>
+
+<p>If an ultrasound report provides gestational age in completed weeks and additional days, the estimated due date can be calculated from the remaining time until 40 weeks.</p>
+
+<p><strong>Estimated Due Date = Ultrasound Date + (280 − Gestational Age in Days)</strong></p>
+
+<p>This calculator uses the gestational age entered from the ultrasound report. It does not interpret ultrasound images or fetal measurements.</p>
+
+<h3>IVF Embryo Transfer Method</h3>
+
+<p>Pregnancies resulting from in vitro fertilization can be dated using the embryo transfer date and the age of the embryo at transfer.</p>
+
+<p><strong>Estimated Due Date = Embryo Transfer Date + 266 Days − Embryo Age in Days</strong></p>
+
+<div class="table-wrap">
+<table>
+<tr><th>Embryo Age</th><th>Days Added to Transfer Date</th></tr>
+<tr><td>Day 3</td><td>263 days</td></tr>
+<tr><td>Day 5</td><td>261 days</td></tr>
+<tr><td>Day 6</td><td>260 days</td></tr>
+</table>
+</div>
+
+<p>Use the pregnancy dating established by your fertility specialist when available.</p>
+
+<h2>Understanding Gestational Age</h2>
+
+<p>Gestational age is the conventional measure of pregnancy duration. It is usually expressed in completed weeks and additional days.</p>
+
+<p>For a pregnancy dated using a typical 28-day menstrual cycle, gestational age begins approximately two weeks before conception.</p>
+
+<p>Consequently, gestational age is generally about two weeks greater than the estimated time since fertilization.</p>
+
+<p>For example, a gestational age of 12 weeks and 3 days means that 12 completed weeks and three additional days have elapsed from the estimated gestational starting date.</p>
+
+<h2>The Three Pregnancy Trimesters</h2>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Trimester</th><th>Gestational Age</th></tr>
+</thead>
+<tbody>
+<tr><td>First trimester</td><td>0 weeks through 13 weeks and 6 days</td></tr>
+<tr><td>Second trimester</td><td>14 weeks through 27 weeks and 6 days</td></tr>
+<tr><td>Third trimester</td><td>28 weeks until delivery</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>These trimester boundaries are commonly used clinical conventions.</p>
+
+<h2>Understanding Pregnancy Term Categories</h2>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Category</th><th>Gestational Age at Delivery</th></tr>
+</thead>
+<tbody>
+<tr><td>Preterm</td><td>Before 37 weeks</td></tr>
+<tr><td>Early term</td><td>37 weeks through 38 weeks and 6 days</td></tr>
+<tr><td>Full term</td><td>39 weeks through 40 weeks and 6 days</td></tr>
+<tr><td>Late term</td><td>41 weeks through 41 weeks and 6 days</td></tr>
+<tr><td>Postterm</td><td>42 weeks or later</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>These categories describe gestational age at delivery. They do not determine when an individual pregnancy should be delivered.</p>
+
+<h2>Worked Example: Last Menstrual Period</h2>
+
+<p>Suppose the first day of the last menstrual period was January 1, 2027, and the average menstrual cycle is 28 days.</p>
+
+<div class="table-wrap">
+<table>
+<tr><th>Description</th><th>Estimated Date</th></tr>
+<tr><td>Last menstrual period</td><td>January 1, 2027</td></tr>
+<tr><td>Estimated conception</td><td>January 15, 2027</td></tr>
+<tr><td>Estimated due date</td><td>October 8, 2027</td></tr>
+<tr><td>Gestational age on April 1, 2027</td><td>12 weeks and 6 days</td></tr>
+<tr><td>Second trimester begins</td><td>April 9, 2027</td></tr>
+<tr><td>Third trimester begins</td><td>July 16, 2027</td></tr>
+</table>
+</div>
+
+<h2>Worked Example: IVF Pregnancy</h2>
+
+<p>Suppose a day-five embryo was transferred on January 10, 2027.</p>
+
+<p>Estimated due date = January 10, 2027 + 261 days.</p>
+
+<p><strong>Estimated due date: September 28, 2027.</strong></p>
+
+<p>The fertility clinic's established due date should take priority over an independently calculated estimate.</p>
+
+<h2>Why Accurate Pregnancy Dating Matters</h2>
+
+<p>Accurate gestational dating helps healthcare professionals interpret pregnancy findings and coordinate appropriate prenatal care.</p>
+
+<p>It can assist with the timing of prenatal screening, interpretation of fetal growth measurements, assessment of preterm or postterm pregnancy and clinical decisions about delivery.</p>
+
+<p>Pregnancy dating should be established using appropriate clinical information and documented by the treating healthcare professional.</p>
+
+<h2>Factors That May Affect Due Date Accuracy</h2>
+
+<ul>
+<li>Irregular menstrual cycles.</li>
+<li>Uncertain last menstrual period dates.</li>
+<li>Variation in ovulation timing.</li>
+<li>Recent discontinuation of hormonal contraception.</li>
+<li>Breastfeeding or recent pregnancy.</li>
+<li>Differences in ultrasound dating accuracy at different gestational ages.</li>
+<li>Incorrectly entered embryo transfer dates or embryo ages.</li>
+</ul>
+
+<h2>When Should You Seek Medical Attention?</h2>
+
+<p>Contact your maternity care team promptly if you experience concerning symptoms during pregnancy, including vaginal bleeding, persistent abdominal pain, suspected leaking of amniotic fluid, severe headache, visual disturbances or reduced fetal movements after an established movement pattern.</p>
+
+<p>Seek emergency medical care for severe bleeding, severe abdominal pain, fainting, seizures, chest pain or serious breathing difficulty.</p>
+
+<p>Do not use this calculator to determine whether symptoms are normal or whether urgent medical evaluation is necessary.</p>
+
+<h2>Frequently Asked Questions</h2>
+
+<h3>Will my baby be born on the estimated due date?</h3>
+
+<p>Not necessarily. The due date is a reference estimate, and delivery may occur before or after that date.</p>
+
+<h3>Can an ultrasound change my due date?</h3>
+
+<p>A healthcare professional may revise pregnancy dating when appropriate clinical criteria are met. Once a reliable due date is established, later changes should be made only when clinically justified.</p>
+
+<h3>What if I do not remember my last menstrual period?</h3>
+
+<p>Your healthcare professional may use ultrasound findings and other clinical information to establish gestational age.</p>
+
+<h3>Can I calculate my due date with irregular periods?</h3>
+
+<p>You can obtain an estimate, but menstrual dating may be less reliable. Clinical assessment and ultrasound dating may be more appropriate.</p>
+
+<h3>Does this calculator confirm pregnancy?</h3>
+
+<p>No. Pregnancy confirmation requires appropriate testing and clinical assessment.</p>
+
+<h3>Does the estimated conception date establish paternity?</h3>
+
+<p>No. Estimated conception dates cannot reliably establish biological paternity.</p>
+
+<h3>Does this calculator predict fetal health or delivery complications?</h3>
+
+<p>No. It calculates dates only and cannot assess fetal development, pregnancy complications or maternal health.</p>
+
+<h3>Can I use the calculator for a twin pregnancy?</h3>
+
+<p>The estimated gestational age can be calculated using the same dating principles. However, multiple pregnancies require individualized monitoring and delivery planning.</p>
+
+<h3>Are my entered pregnancy dates stored?</h3>
+
+<p>The calculator performs its calculations locally in your browser. Its calculation code does not transmit or store the dates you enter.</p>
+
+<h2>Medical References and Further Reading</h2>
+
+<p>American College of Obstetricians and Gynecologists. Committee Opinion No. 700: Methods for Estimating the Due Date. Obstetrics &amp; Gynecology. 2017;129:e150–e154.</p>
+
+<p><a href="https://pubmed.ncbi.nlm.nih.gov/28426621/" target="_blank" rel="noopener noreferrer">Methods for Estimating the Due Date – PubMed</a></p>
+
+<p><a href="https://www.acog.org/womens-health" target="_blank" rel="noopener noreferrer">American College of Obstetricians and Gynecologists – Patient Education</a></p>
+
+<p><a href="https://www.nichd.nih.gov/health/topics/pregnancy" target="_blank" rel="noopener noreferrer">National Institute of Child Health and Human Development – Pregnancy</a></p>
+
+<h2>Related Calculators</h2>
+
+<p>
+<a href="/date-difference-calculator.html">Date Difference Calculator</a> |
+<a href="/age-calculator.html">Age Calculator</a> |
+<a href="/bmi-calculator.html">BMI Calculator</a> |
+<a href="/">Browse All Calculators</a>
+</p>
+
+</section>
+
+</main>
+
+<footer>
+<p>© 2026 Calculate All Things</p>
+<a href="/">Home</a>
+</footer>
+
+<script>
+
+const get=id=>document.getElementById(id);
+
+const DAY=86400000;
+
+function put(id,value){
+
+get(id).textContent=value;
+
+}
+
+function parseDate(value){
+
+if(!/^\d{4}-\d{2}-\d{2}$/.test(value)){
+
+return null;
+
+}
+
+const date=new Date(value+"T00:00:00Z");
+
+if(!Number.isFinite(date.getTime())){
+
+return null;
+
+}
+
+if(date.toISOString().slice(0,10)!==value){
+
+return null;
+
+}
+
+const year=date.getUTCFullYear();
+
+if(year<1900||year>2200){
+
+return null;
+
+}
+
+return date;
+
+}
+
+function addDays(date,days){
+
+return new Date(date.getTime()+days*DAY);
+
+}
+
+function difference(start,end){
+
+return Math.round((end.getTime()-start.getTime())/DAY);
+
+}
+
+function formatDate(date){
+
+return new Intl.DateTimeFormat("en-US",{
+
+year:"numeric",
+month:"long",
+day:"numeric",
+timeZone:"UTC"
+
+}).format(date);
+
+}
+
+function dateInput(date){
+
+return date.toISOString().slice(0,10);
+
+}
+
+function localToday(){
+
+const now=new Date();
+
+return [
+
+now.getFullYear(),
+String(now.getMonth()+1).padStart(2,"0"),
+String(now.getDate()).padStart(2,"0")
+
+].join("-");
+
+}
+
+function readNumber(id){
+
+const value=get(id).value.trim();
+
+return value===""?NaN:Number(value);
+
+}
+
+function invalidate(){
+
+get("results").hidden=true;
+
+put("error","");
+
+}
+
+function changeMethod(){
+
+const method=get("method").value;
+
+["lmp","conception","ultrasound","ivf","due"].forEach(name=>{
+
+get(name+"Fields").hidden=name!==method;
+
+});
+
+invalidate();
+
+}
+
+function gestationalText(days){
+
+return Math.floor(days/7)+" weeks, "+(days%7)+" days";
+
+}
+
+function calculate(){
+
+invalidate();
+
+const method=get("method").value;
+
+const asOf=parseDate(get("asOf").value);
+
+if(!asOf){
+
+put("error","Enter a valid assessment date.");
+
+return;
+
+}
+
+let due=null;
+
+let start=null;
+
+const warnings=[];
+
+if(method==="lmp"){
+
+const lmp=parseDate(get("lmp").value);
+
+const cycle=readNumber("cycle");
+
+if(!lmp){
+
+put("error","Enter a valid first day of your last menstrual period.");
+
+return;
+
+}
+
+if(!Number.isInteger(cycle)||cycle<21||cycle>45){
+
+put("error","Enter a regular menstrual cycle length between 21 and 45 days.");
+
+return;
+
+}
+
+if(lmp>asOf){
+
+put("error","The assessment date cannot precede the entered last menstrual period.");
+
+return;
+
+}
+
+due=addDays(lmp,280+cycle-28);
+
+if(cycle!==28){
+
+warnings.push(
+"The estimated gestational starting date has been adjusted for the entered cycle length. Cycle-based dating may be unreliable when ovulation timing is uncertain."
+);
+
+}
+
+}else if(method==="conception"){
+
+const conception=parseDate(get("conception").value);
+
+if(!conception){
+
+put("error","Enter a valid conception date.");
+
+return;
+
+}
+
+if(conception>asOf){
+
+put("error","The assessment date cannot precede the entered conception date.");
+
+return;
+
+}
+
+due=addDays(conception,266);
+
+}else if(method==="ultrasound"){
+
+const scan=parseDate(get("scanDate").value);
+
+const weeks=readNumber("scanWeeks");
+
+const days=readNumber("scanDays");
+
+if(!scan){
+
+put("error","Enter a valid ultrasound date.");
+
+return;
+
+}
+
+if(!Number.isInteger(weeks)||weeks<0||weeks>42||
+!Number.isInteger(days)||days<0||days>6){
+
+put("error","Enter valid completed gestational weeks and additional days from your ultrasound report.");
+
+return;
+
+}
+
+const scanAge=weeks*7+days;
+
+due=addDays(scan,280-scanAge);
+
+warnings.push(
+"Ultrasound dating depends on the accuracy and timing of the original examination. Use the due date established by your healthcare professional."
+);
+
+}else if(method==="ivf"){
+
+const transfer=parseDate(get("transfer").value);
+
+const embryo=Number(get("embryo").value);
+
+if(!transfer||![3,5,6].includes(embryo)){
+
+put("error","Enter a valid embryo transfer date and embryo age.");
+
+return;
+
+}
+
+if(transfer>asOf){
+
+put("error","The assessment date cannot precede the embryo transfer date.");
+
+return;
+
+}
+
+due=addDays(transfer,266-embryo);
+
+}else if(method==="due"){
+
+due=parseDate(get("knownDue").value);
+
+if(!due){
+
+put("error","Enter a valid established estimated due date.");
+
+return;
+
+}
+
+}else{
+
+put("error","Select a valid pregnancy dating method.");
+
+return;
+
+}
+
+start=addDays(due,-280);
+
+const conception=addDays(start,14);
+
+const gestationalDays=difference(start,asOf);
+
+if(gestationalDays<0){
+
+put("error","The assessment date precedes the estimated gestational starting date.");
+
+return;
+
+}
+
+if(gestationalDays>315){
+
+put("error","The assessment date is more than 45 weeks after the estimated gestational starting date. Please review the dates entered.");
+
+return;
+
+}
+
+const remaining=280-gestationalDays;
+
+let trimester;
+
+if(gestationalDays<98){
+
+trimester="First trimester";
+
+}else if(gestationalDays<196){
+
+trimester="Second trimester";
+
+}else{
+
+trimester="Third trimester";
+
+}
+
+const remainingText=remaining>0
+
+?remaining+" days"
+
+:remaining===0
+
+?"Due date today"
+
+:Math.abs(remaining)+" days past EDD";
+
+put("resultDue",formatDate(due));
+
+put("gestation",gestationalText(gestationalDays));
+
+put("trimester",trimester);
+
+put("remaining",remainingText);
+
+put("resultMethod",get("method").selectedOptions[0].textContent);
+
+put("resultAsOf",formatDate(asOf));
+
+put("resultStart",formatDate(start));
+
+put("resultConception",formatDate(conception));
+
+put("resultDueTable",formatDate(due));
+
+put("resultGestation",gestationalText(gestationalDays));
+
+put("resultDays",gestationalDays+" days");
+
+put("resultTrimester",trimester);
+
+put("resultRemaining",remainingText);
+
+const progress=Math.min(100,gestationalDays/280*100);
+
+get("progress").style.width=progress+"%";
+
+put("progressPercent",progress.toFixed(1)+"%");
+
+const milestones=[
+
+["Estimated gestational starting date",0],
+["Estimated conception",2],
+["6-week milestone",6],
+["8-week milestone",8],
+["12-week milestone",12],
+["Second trimester begins",14],
+["16-week milestone",16],
+["20-week milestone",20],
+["24-week milestone",24],
+["Third trimester begins",28],
+["32-week milestone",32],
+["36-week milestone",36],
+["Early-term threshold",37],
+["Full-term threshold",39],
+["Estimated due date",40],
+["Late-term threshold",41],
+["Postterm threshold",42]
+
+];
+
+const tbody=get("milestones");
+
+tbody.replaceChildren();
+
+milestones.forEach(([label,weeks])=>{
+
+const row=document.createElement("tr");
+
+[
+label,
+weeks+" weeks",
+formatDate(addDays(start,weeks*7))
+
+].forEach(value=>{
+
+const cell=document.createElement("td");
+
+cell.textContent=value;
+
+row.appendChild(cell);
+
+});
+
+tbody.appendChild(row);
+
+});
+
+if(gestationalDays>=287){
+
+warnings.push(
+"The assessment date corresponds to at least 41 weeks of gestation. If this represents an ongoing pregnancy, contact your maternity care team promptly for individualized assessment and delivery planning."
+);
+
+}else if(gestationalDays>=280){
+
+warnings.push(
+"The assessment date is on or after the estimated due date. If this represents an ongoing pregnancy, follow your maternity care team's monitoring and delivery plan."
+);
+
+}
+
+put("warning",warnings.join(" "));
+
+get("warning").hidden=warnings.length===0;
+
+get("results").hidden=false;
+
+}
+
+function resetCalculator(){
+
+const today=localToday();
+
+get("method").value="lmp";
+
+get("asOf").value=today;
+
+get("lmp").value="";
+
+get("cycle").value=28;
+
+get("conception").value="";
+
+get("scanDate").value="";
+
+get("scanWeeks").value=12;
+
+get("scanDays").value=0;
+
+get("transfer").value="";
+
+get("embryo").value="5";
+
+get("knownDue").value="";
+
+changeMethod();
+
+}
+
+document.querySelectorAll("input,select").forEach(element=>{
+
+element.addEventListener("input",invalidate);
+
+element.addEventListener("change",invalidate);
+
+});
+
+resetCalculator();
+
+</script>
+
+</body>
+</html>
