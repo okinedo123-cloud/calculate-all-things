@@ -31,6 +31,9 @@ small,.muted{color:#526779}
 footer{text-align:center;padding:30px;color:#526779}
 @media(max-width:550px){.grid{grid-template-columns:1fr}}
 </style>
+<meta name="google-adsense-account" content="ca-pub-7508705890035481">
+<link rel="canonical" href="https://calculateallthings.com/currency-converter.html">
+<style>.site-info-links{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;padding:16px 12px;border-top:1px solid #dbe3ed;background:#fff;color:#174f93}.site-info-links a{color:#174f93;font-size:14px;margin:0;text-decoration:underline;text-underline-offset:3px}.site-info-links a:focus-visible{outline:3px solid #e5a000;outline-offset:2px}</style>
 </head>
 <body>
 <header>
@@ -38,9 +41,9 @@ footer{text-align:center;padding:30px;color:#526779}
 <p>Free Currency Converter</p>
 </header>
 <nav>
-<a href="index.html">Home</a>
-<a href="index.html#currency-exchange">Currency &amp; Exchange</a>
-<a href="index.html#about">About</a>
+<a href="/">Home</a>
+<a href="/#currency-exchange">Currency &amp; Exchange</a>
+<a href="/#about">About</a>
 </nav>
 <main>
 <section class="card">
@@ -54,12 +57,12 @@ footer{text-align:center;padding:30px;color:#526779}
 <div>
 <label for="fromSearch">From Currency — Search</label>
 <input id="fromSearch" placeholder="Search USD, dollar...">
-<select id="from" size="5" aria-label="From currency"></select>
+<select id="from" aria-label="From currency"></select>
 </div>
 <div>
 <label for="toSearch">To Currency — Search</label>
 <input id="toSearch" placeholder="Search EUR, euro...">
-<select id="to" size="5" aria-label="To currency"></select>
+<select id="to" aria-label="To currency"></select>
 </div>
 </div>
 
@@ -116,7 +119,8 @@ const API = "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1";
 const BACKUP = "https://latest.currency-api.pages.dev/v1";
 const el = id => document.getElementById(id);
 
-let currencies = {};
+const fallbackCurrencies={usd:"US Dollar",eur:"Euro",gbp:"British Pound",cad:"Canadian Dollar",aud:"Australian Dollar",jpy:"Japanese Yen",chf:"Swiss Franc",cny:"Chinese Yuan",inr:"Indian Rupee",ngn:"Nigerian Naira",zar:"South African Rand",mxn:"Mexican Peso",brl:"Brazilian Real",nzd:"New Zealand Dollar",aed:"UAE Dirham",sar:"Saudi Riyal",sgd:"Singapore Dollar",hkd:"Hong Kong Dollar",kes:"Kenyan Shilling",ghs:"Ghanaian Cedi",egp:"Egyptian Pound",krw:"South Korean Won"};
+let currencies={...fallbackCurrencies};
 let cachedRates = {};
 let selectedFrom = "usd";
 let selectedTo = "eur";
@@ -125,7 +129,7 @@ let requestId = 0;
 async function getJSON(path) {
   for (const base of [API, BACKUP]) {
     try {
-      const response = await fetch(base + path, {cache:"no-cache"});
+      const response = await fetch(base + path, {cache:"no-cache",signal:AbortSignal.timeout(6000)});
       if (!response.ok) throw new Error("HTTP " + response.status);
       return await response.json();
     } catch (error) {
@@ -146,6 +150,7 @@ function renderOptions(which) {
       code.includes(search) || name.toLowerCase().includes(search))
     .sort((a,b) => a[0].localeCompare(b[0]));
 
+  if (!matches.some(([code])=>code===selected) && currencies[selected]) matches.unshift([selected,currencies[selected]]);
   for (const [code,name] of matches) {
     const option = document.createElement("option");
     option.value = code;
@@ -156,6 +161,7 @@ function renderOptions(which) {
 }
 
 async function loadCurrencies() {
+  renderOptions("from");renderOptions("to");
   try {
     currencies = await getJSON("/currencies.json");
     currencies = Object.fromEntries(
@@ -172,8 +178,8 @@ async function loadCurrencies() {
     renderOptions("to");
     await convert();
   } catch (error) {
-    el("status").textContent =
-      "Unable to load currency list. Please refresh and try again.";
+    currencies={...fallbackCurrencies};renderOptions("from");renderOptions("to");
+    el("status").textContent="Live currency list unavailable. Select a fallback currency and enter a manual rate.";
   }
 }
 
@@ -190,6 +196,7 @@ async function convert() {
   }
 
   let rate, dateLabel;
+  const from=selectedFrom,to=selectedTo;
 
   try {
     if (manual) {
@@ -204,14 +211,14 @@ async function convert() {
       dateLabel = "Same currency";
     } else {
       el("status").textContent = "Retrieving exchange rate...";
-      if (!cachedRates[selectedFrom]) {
-        cachedRates[selectedFrom] = await getJSON(
-          "/currencies/" + selectedFrom + ".json"
+      if (!cachedRates[from]) {
+        cachedRates[from] = await getJSON(
+          "/currencies/" + from + ".json"
         );
       }
       if (currentRequest !== requestId) return;
-      const data = cachedRates[selectedFrom];
-      rate = Number(data[selectedFrom]?.[selectedTo]);
+      const data = cachedRates[from];
+      rate = Number(data[from]?.[to]);
       if (!Number.isFinite(rate) || rate <= 0) {
         throw new Error("Rate unavailable for this currency pair.");
       }
@@ -221,6 +228,7 @@ async function convert() {
     if (currentRequest !== requestId) return;
 
     const result = amount * rate;
+    if(!Number.isFinite(result))throw new Error("The converted amount is too large.");
     const formatted = new Intl.NumberFormat("en-US",{
       maximumFractionDigits: 6
     }).format(result);
@@ -230,13 +238,13 @@ async function convert() {
 
     el("rateInfo").textContent =
       "1 " + selectedFrom.toUpperCase() +
-      " = " + rate.toPrecision(8).replace(/\.?0+$/,"") +
+      " = " + Number(rate.toPrecision(8)).toString() +
       " " + selectedTo.toUpperCase();
 
     el("updated").textContent = dateLabel;
     el("status").textContent = manual
       ? "Calculated using your manual rate."
-      : "Conversion completed using automatically retrieved reference rates.";
+      : "Conversion completed using a reference rate. Check the rate date before use.";
   } catch (error) {
     if (currentRequest !== requestId) return;
     el("status").textContent = error.message;
@@ -263,6 +271,7 @@ for (const which of ["from","to"]) {
 
 el("swap").addEventListener("click",() => {
   [selectedFrom,selectedTo] = [selectedTo,selectedFrom];
+  if(el("manualToggle").checked){const old=Number(el("manualRate").value);if(old>0&&Number.isFinite(old))el("manualRate").value=1/old;}
   el("fromSearch").value = "";
   el("toSearch").value = "";
   renderOptions("from");
@@ -282,5 +291,6 @@ el("manualToggle").addEventListener("change",() => {
 
 loadCurrencies();
 </script>
+<nav aria-label="Site information" class="site-info-links"><a href="/">Home</a><a href="/#featured">All detailed calculators</a><a href="/#about">About</a><a href="/#methodology">Methodology</a><a href="/#privacy">Privacy</a><a href="/#disclaimer">Disclaimer</a><a href="/#terms">Terms</a><a href="/#contact">Contact</a></nav>
 </body>
 </html>

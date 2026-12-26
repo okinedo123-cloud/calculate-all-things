@@ -1,139 +1,34 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-
-  <url>
-    <loc>https://calculateallthings.com/</loc>
-  </url>
-
-  <url>
-    <loc>https://calculateallthings.com/mortgage-calculator.html</loc>
-  </url>
-
-  <url>
-    <loc>https://calculateallthings.com/bmi-calculator.html</loc>
-  </url>
-
-  <url>
-    <loc>https://calculateallthings.com/percentage-calculator.html</loc>
-  </url>
-
-  <url>
-    <loc>https://calculateallthings.com/compound-interest-calculator.html</loc>
-  </url>
-
-  <url>
-    <loc>https://calculateallthings.com/loan-payment-calculator.html</loc>
-  </url>
-
-  <url>
-    <loc>https://calculateallthings.com/savings-calculator.html</loc>
-  </url>
-
-  <url>
-    <loc>https://calculateallthings.com/age-calculator.html</loc>
-  </url>
-
-  <url>
-    <loc>https://calculateallthings.com/currency-converter.html</loc>
-  </url>
-
-  <url>
-    <loc>https://calculateallthings.com/investment-return-calculator.html</loc>
-  </url>
-
-  <url>
-    <loc>https://calculateallthings.com/retirement-calculator.html</loc>
-  </url>
-  
-<url>
-  <loc>https://calculateallthings.com/salary-calculator.html</loc>
-</url>
-  
-<url>
-  <loc>https://calculateallthings.com/tip-calculator.html</loc>
-</url>
-  
-<url>
-  <loc>https://calculateallthings.com/discount-calculator.html</loc>
-</url>
-  
-<url>
-  <loc>https://calculateallthings.com/sales-tax-calculator.html</loc>
-</url>
-  
-<url>
-  <loc>https://calculateallthings.com/inflation-calculator.html</loc>
-</url>
-  
-<url>
-  <loc>https://calculateallthings.com/fuel-cost-calculator.html</loc>
-</url>
-  
-<url>
-  <loc>https://calculateallthings.com/unit-price-calculator.html</loc>
-</url>
-
-<url>
-  <loc>https://calculateallthings.com/time-duration-calculator.html</loc>
-</url>
- 
-<url>
-  <loc>https://calculateallthings.com/overtime-pay-calculator.html</loc>
-</url>
-
-<url>
-  <loc>https://calculateallthings.com/date-difference-calculator.html</loc>
-</url>
-  
-<url>
-  <loc>https://calculateallthings.com/profit-margin-calculator.html</loc>
-</url>
-  
-<url>
-  <loc>https://calculateallthings.com/scientific-calculator.html</loc>
-</url>
-  
-<url>
-  <loc>https://calculateallthings.com/gpa-calculator.html</loc>
-</url>
-  
-<url>
-  <loc>https://calculateallthings.com/debt-payoff-calculator.html</loc>
-</url>
-  
-<url>
-  <loc>https://calculateallthings.com/break-even-calculator.html</loc>
-</url>
-  
-<url>
-  <loc>https://calculateallthings.com/calorie-calculator.html</loc>
-</url>
-  
-<url>
-  <loc>https://calculateallthings.com/pregnancy-due-date-calculator.html</loc>
-</url>
-  
-<url>
-  <loc>https://calculateallthings.com/body-fat-calculator.html</loc>
-</url>
-
-  
-  
-
-
-
-
-
-
-
-
-  
- 
-
-
-
-
-
-
-
+  <url><loc>https://calculateallthings.com/</loc></url>
+  <url><loc>https://calculateallthings.com/age-calculator.html</loc></url>
+  <url><loc>https://calculateallthings.com/bmi-calculator.html</loc></url>
+  <url><loc>https://calculateallthings.com/body-fat-calculator.html</loc></url>
+  <url><loc>https://calculateallthings.com/break-even-calculator.html</loc></url>
+  <url><loc>https://calculateallthings.com/calorie-calculator.html</loc></url>
+  <url><loc>https://calculateallthings.com/compound-interest-calculator.html</loc></url>
+  <url><loc>https://calculateallthings.com/currency-converter.html</loc></url>
+  <url><loc>https://calculateallthings.com/date-difference-calculator.html</loc></url>
+  <url><loc>https://calculateallthings.com/debt-payoff-calculator.html</loc></url>
+  <url><loc>https://calculateallthings.com/discount-calculator.html</loc></url>
+  <url><loc>https://calculateallthings.com/electricity-cost-calculator.html</loc></url>
+  <url><loc>https://calculateallthings.com/fuel-cost-calculator.html</loc></url>
+  <url><loc>https://calculateallthings.com/gpa-calculator.html</loc></url>
+  <url><loc>https://calculateallthings.com/inflation-calculator.html</loc></url>
+  <url><loc>https://calculateallthings.com/investment-return-calculator.html</loc></url>
+  <url><loc>https://calculateallthings.com/loan-payment-calculator.html</loc></url>
+  <url><loc>https://calculateallthings.com/mortgage-calculator.html</loc></url>
+  <url><loc>https://calculateallthings.com/overtime-pay-calculator.html</loc></url>
+  <url><loc>https://calculateallthings.com/percentage-calculator.html</loc></url>
+  <url><loc>https://calculateallthings.com/pregnancy-due-date-calculator.html</loc></url>
+  <url><loc>https://calculateallthings.com/profit-margin-calculator.html</loc></url>
+  <url><loc>https://calculateallthings.com/recipe-scaling-calculator.html</loc></url>
+  <url><loc>https://calculateallthings.com/retirement-calculator.html</loc></url>
+  <url><loc>https://calculateallthings.com/salary-calculator.html</loc></url>
+  <url><loc>https://calculateallthings.com/sales-tax-calculator.html</loc></url>
+  <url><loc>https://calculateallthings.com/savings-calculator.html</loc></url>
+  <url><loc>https://calculateallthings.com/scientific-calculator.html</loc></url>
+  <url><loc>https://calculateallthings.com/time-duration-calculator.html</loc></url>
+  <url><loc>https://calculateallthings.com/tip-calculator.html</loc></url>
+  <url><loc>https://calculateallthings.com/unit-price-calculator.html</loc></url>
 </urlset>

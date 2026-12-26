@@ -7,7 +7,7 @@
 
 <title>Calorie Calculator – BMR and Daily Calorie Needs | Calculate All Things</title>
 
-<meta name="description" content="Estimate daily calorie requirements, basal metabolic rate, total daily energy expenditure and calorie needs for weight maintenance, weight loss and weight gain.">
+<meta name="description" content="Estimate daily calorie requirements, basal metabolic rate, total daily energy expenditure and calorie needs for weight maintenance.">
 
 <link rel="canonical" href="https://calculateallthings.com/calorie-calculator.html">
 
@@ -50,6 +50,8 @@ a{color:#145b9b}
 td,th{padding:8px}
 }
 </style>
+<meta name="google-adsense-account" content="ca-pub-7508705890035481">
+<style>.site-info-links{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;padding:16px 12px;border-top:1px solid #dbe3ed;background:#fff;color:#174f93}.site-info-links a{color:#174f93;font-size:14px;margin:0;text-decoration:underline;text-underline-offset:3px}.site-info-links a:focus-visible{outline:3px solid #e5a000;outline-offset:2px}</style>
 </head>
 
 <body>
@@ -200,31 +202,6 @@ Activity Multiplier
 <tr><td>Estimated daily energy in kilojoules</td><td id="kilojoules"></td></tr>
 </tbody>
 </table>
-</div>
-
-<div id="goalSection">
-
-<h3>Illustrative Weight Management Scenarios</h3>
-
-<p>These figures illustrate modest changes from estimated maintenance energy requirements. They are not personalized dietary prescriptions.</p>
-
-<div class="table-wrap">
-<table>
-<thead>
-<tr><th>Scenario</th><th>Estimated Calories/Day</th></tr>
-</thead>
-<tbody>
-<tr><td>250-calorie daily deficit</td><td id="loss250"></td></tr>
-<tr><td>500-calorie daily deficit</td><td id="loss500"></td></tr>
-<tr><td>Weight maintenance</td><td id="maintainGoal"></td></tr>
-<tr><td>250-calorie daily surplus</td><td id="gain250"></td></tr>
-<tr><td>500-calorie daily surplus</td><td id="gain500"></td></tr>
-</tbody>
-</table>
-</div>
-
-<p><small>Actual weight changes vary. Energy expenditure changes over time, and a fixed calorie difference does not guarantee a particular rate of weight change.</small></p>
-
 </div>
 
 <h3>Estimated Daily Energy Comparison</h3>
@@ -419,7 +396,7 @@ Activity Multiplier
 
 <p>People with diabetes, thyroid disease, kidney disease, liver disease or other medical conditions may require individualized nutritional assessment.</p>
 
-<p>Very low calorie diets require medical supervision. The calculator does not display deficit scenarios below conservative screening thresholds, but values above these thresholds are not automatically safe or appropriate.</p>
+<p>Very low calorie diets require medical supervision. This tool does not generate calorie targets for weight loss or weight gain.</p>
 
 <h2>Frequently Asked Questions</h2>
 
@@ -701,42 +678,10 @@ put("kilojoules",format(tdee*4.184)+" kJ/day");
 
 const warnings=[];
 
-const floor=sex==="male"?1500:1200;
-
-const allowScenarios=bmi>=18.5&&age<65;
-
-get("goalSection").hidden=!allowScenarios;
-
-if(allowScenarios){
-
-put("maintainGoal",calories(tdee));
-
-put("loss250",tdee-250>=floor
-?calories(tdee-250)
-:"Individual assessment needed");
-
-put("loss500",tdee-500>=floor
-?calories(tdee-500)
-:"Individual assessment needed");
-
-put("gain250",calories(tdee+250));
-
-put("gain500",calories(tdee+500));
-
-if(tdee-500<floor){
-
-warnings.push(
-"One or more calorie deficit scenarios are withheld because they fall below the calculator's conservative screening thresholds. These thresholds do not establish individual nutritional safety."
-);
-
-}
-
-}
-
 if(bmi<18.5){
 
 warnings.push(
-"Weight management scenarios are withheld because the calculated BMI is below 18.5. Seek individualized nutritional assessment."
+"This estimate may not reflect your nutritional needs. Please seek individualized nutritional assessment."
 );
 
 }
@@ -744,7 +689,7 @@ warnings.push(
 if(age>=65){
 
 warnings.push(
-"Weight management scenarios are withheld for adults aged 65 or older because nutritional needs, muscle preservation and frailty require individual consideration."
+"Older adults may have individualized nutritional needs. Discuss these estimates with a healthcare professional."
 );
 
 }
@@ -813,5 +758,6 @@ resetCalculator();
 
 </script>
 
+<nav aria-label="Site information" class="site-info-links"><a href="/">Home</a><a href="/#featured">All detailed calculators</a><a href="/#about">About</a><a href="/#methodology">Methodology</a><a href="/#privacy">Privacy</a><a href="/#disclaimer">Disclaimer</a><a href="/#terms">Terms</a><a href="/#contact">Contact</a></nav>
 </body>
 </html>

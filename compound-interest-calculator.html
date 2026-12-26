@@ -7,8 +7,7 @@
 <meta name="description" content="Free compound interest calculator. Estimate future investment value, total contributions and interest earned with optional recurring monthly contributions.">
 <link rel="canonical" href="https://calculateallthings.com/compound-interest-calculator.html">
 
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7508705890035481"
-crossorigin="anonymous"></script>
+
 
 <style>
 body{font-family:Arial,sans-serif;max-width:900px;margin:auto;padding:25px;line-height:1.6;color:#222}
@@ -21,6 +20,8 @@ button{margin-top:20px;padding:12px 20px;font-size:16px;cursor:pointer}
 #result{margin-top:20px;font-size:19px;font-weight:bold}
 footer{margin-top:40px;padding-top:20px;border-top:1px solid #ddd}
 </style>
+<meta name="google-adsense-account" content="ca-pub-7508705890035481">
+<style>.site-info-links{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;padding:16px 12px;border-top:1px solid #dbe3ed;background:#fff;color:#174f93}.site-info-links a{color:#174f93;font-size:14px;margin:0;text-decoration:underline;text-underline-offset:3px}.site-info-links a:focus-visible{outline:3px solid #e5a000;outline-offset:2px}</style>
 </head>
 
 <body>
@@ -81,7 +82,7 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid #ddd}
 
 <h2>Recurring Contributions</h2>
 
-<p>This calculator also allows monthly contributions. Contributions are added monthly and then participate in subsequent growth. Because contribution timing and compounding frequency can differ among real accounts, the result is an estimate.</p>
+<p>This calculator also allows monthly contributions. Contributions are assumed to be added at the beginning of each month. The entered compounding frequency is converted to an equivalent monthly growth factor. Because contribution timing and compounding frequency can differ among real accounts, the result is an estimate.</p>
 
 <h2>Example</h2>
 
@@ -124,7 +125,7 @@ function calculateCompound(){
 
  if(!Number.isFinite(principal)||!Number.isFinite(monthly)||
     !Number.isFinite(annualRate)||!Number.isFinite(years)||
-    principal<0||monthly<0||annualRate<=-100||years<=0){
+    principal<0||monthly<0||annualRate<=-100||years<=0||!Number.isFinite(frequency)||frequency<1||years>1000){
    result.textContent="Please enter valid values.";
    return;
  }
@@ -132,15 +133,12 @@ function calculateCompound(){
  const totalMonths=Math.round(years*12);
  const annualDecimal=annualRate/100;
 
- let balance=principal;
-
- for(let month=1;month<=totalMonths;month++){
-   balance+=monthly;
-
-   const periodsPerMonth=frequency/12;
-   const growth=Math.pow(1+annualDecimal/frequency,periodsPerMonth);
-   balance*=growth;
- }
+ const logGrowth=Math.log1p(annualDecimal/frequency)*(frequency/12);
+ const growth=Math.exp(logGrowth);
+ const compounded=Math.exp(logGrowth*totalMonths);
+ const balance=logGrowth===0?principal+monthly*totalMonths:
+   principal*compounded+monthly*growth*Math.expm1(logGrowth*totalMonths)/Math.expm1(logGrowth);
+ if(!Number.isFinite(balance)){result.textContent="The estimate exceeds the calculator’s numerical range.";return;}
 
  const totalContributions=principal+(monthly*totalMonths);
  const interestEarned=balance-totalContributions;
@@ -187,8 +185,8 @@ function calculateCompound(){
 
   <h3>How Compounding Frequency Affects Growth</h3>
   <p>
-    Interest may compound annually, quarterly,
-    monthly, or daily. At the same stated annual
+    Interest may compound annually, semiannually,
+    quarterly, or monthly. At the same stated annual
     rate, more frequent compounding generally
     produces a slightly higher final balance.
   </p>
@@ -233,5 +231,6 @@ function calculateCompound(){
   </small></p>
 </section>
 
+<nav aria-label="Site information" class="site-info-links"><a href="/">Home</a><a href="/#featured">All detailed calculators</a><a href="/#about">About</a><a href="/#methodology">Methodology</a><a href="/#privacy">Privacy</a><a href="/#disclaimer">Disclaimer</a><a href="/#terms">Terms</a><a href="/#contact">Contact</a></nav>
 </body>
 </html>
