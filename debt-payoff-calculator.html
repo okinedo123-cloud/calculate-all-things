@@ -1,0 +1,1132 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Debt Payoff Calculator – Snowball and Avalanche | Calculate All Things</title>
+<meta name="description" content="Calculate your debt payoff schedule, compare snowball and avalanche repayment strategies, estimate interest savings and discover your projected debt-free date.">
+<link rel="canonical" href="https://calculateallthings.com/debt-payoff-calculator.html">
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f7fb;color:#193047;line-height:1.7}
+header{background:#123c69;color:white;text-align:center;padding:25px}
+header h1{margin:0}
+nav{background:white;text-align:center;padding:15px}
+nav a{color:#145b9b;margin:8px;text-decoration:none}
+main{max-width:1000px;margin:25px auto;padding:0 15px}
+.card{background:white;border-radius:12px;padding:25px;margin-bottom:22px;box-shadow:0 3px 15px #123c6915}
+h2,h3{color:#123c69}
+label{display:block;font-weight:bold;margin-top:12px}
+input,select{width:100%;padding:11px;border:1px solid #aebfcd;border-radius:7px;font-size:16px}
+button{background:#1463a5;color:white;border:0;border-radius:7px;padding:12px;font-size:16px;cursor:pointer}
+button:hover{filter:brightness(.9)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.calculate{background:#27854b;flex:1}
+.remove{background:#b93838;padding:8px;font-size:14px}
+.reset{background:#526779}
+table{width:100%;border-collapse:collapse}
+td,th{padding:10px;border-bottom:1px solid #ddd;text-align:left}
+th{background:#123c69;color:white}
+.table-wrap{overflow-x:auto}
+.debt-table{min-width:650px}
+.result{background:#eaf5ff;padding:20px;border-radius:10px;margin-top:20px}
+.summary{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.metric{background:white;border-radius:9px;padding:15px;text-align:center}
+.metric strong{display:block;font-size:27px;color:#123c69}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+#error{color:#b00020}
+.notice{background:#fff5df;padding:15px;border-radius:8px;margin-top:15px}
+footer{text-align:center;padding:25px;color:#526779}
+a{color:#145b9b}
+details{margin-top:20px}
+summary{cursor:pointer;font-weight:bold;color:#123c69}
+[hidden]{display:none!important}
+@media(max-width:600px){
+.card{padding:15px}
+.fields,.summary{grid-template-columns:1fr}
+td,th{padding:8px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>Debt Payoff Calculator</h1>
+<p>Calculate All Things</p>
+</header>
+
+<nav>
+<a href="/">Home</a>
+<a href="/loan-payment-calculator.html">Loan Payment Calculator</a>
+<a href="/compound-interest-calculator.html">Compound Interest Calculator</a>
+</nav>
+
+<main>
+
+<section class="card">
+
+<h2>Plan Your Debt Repayment</h2>
+
+<p>Enter your outstanding debts, annual interest rates and monthly minimum payments. Compare repayment strategies and estimate how additional payments could reduce your repayment period and interest costs.</p>
+
+<div class="fields">
+
+<div>
+<label for="currency">Currency</label>
+<select id="currency">
+<option value="USD">USD – US Dollar</option>
+<option value="GBP">GBP – British Pound</option>
+<option value="EUR">EUR – Euro</option>
+<option value="CAD">CAD – Canadian Dollar</option>
+<option value="AUD">AUD – Australian Dollar</option>
+<option value="INR">INR – Indian Rupee</option>
+<option value="NGN">NGN – Nigerian Naira</option>
+<option value="ZAR">ZAR – South African Rand</option>
+<option value="JPY">JPY – Japanese Yen</option>
+<option value="CHF">CHF – Swiss Franc</option>
+</select>
+</div>
+
+<div>
+<label for="strategy">Repayment Strategy</label>
+<select id="strategy">
+<option value="avalanche">Debt Avalanche – Highest Interest First</option>
+<option value="snowball">Debt Snowball – Smallest Balance First</option>
+</select>
+</div>
+
+</div>
+
+<h3>Your Outstanding Debts</h3>
+
+<div class="table-wrap">
+<table class="debt-table">
+<thead>
+<tr>
+<th>Debt Name</th>
+<th>Balance</th>
+<th>Annual Rate (%)</th>
+<th>Monthly Payment</th>
+<th>Remove</th>
+</tr>
+</thead>
+<tbody id="debts"></tbody>
+</table>
+</div>
+
+<div class="actions">
+<button type="button" onclick="addDebt()">+ Add Debt</button>
+</div>
+
+<div class="fields">
+
+<div>
+<label for="extra">Additional Monthly Payment</label>
+<input id="extra" type="number" min="0" step="0.01" value="200">
+</div>
+
+<div>
+<label for="startMonth">First Payment Month</label>
+<input id="startMonth" type="month">
+</div>
+
+</div>
+
+<p><small>Monthly payments are assumed to remain fixed. Payments released when a debt is cleared are redirected toward remaining debts.</small></p>
+
+<div class="actions">
+<button type="button" class="calculate" onclick="calculateDebt()">Calculate Debt Payoff</button>
+<button type="button" class="reset" onclick="resetCalculator()">Reset</button>
+</div>
+
+<p id="error" role="alert"></p>
+
+<div id="results" class="result" aria-live="polite" hidden>
+
+<h3>Your Debt Payoff Results</h3>
+
+<div class="summary">
+
+<div class="metric">
+Total Outstanding Debt
+<strong id="totalDebt"></strong>
+</div>
+
+<div class="metric">
+Estimated Debt-Free Month
+<strong id="debtFree"></strong>
+</div>
+
+<div class="metric">
+Total Interest
+<strong id="totalInterest"></strong>
+</div>
+
+<div class="metric">
+Estimated Interest Savings
+<strong id="interestSavings"></strong>
+</div>
+
+</div>
+
+<div class="table-wrap">
+
+<table>
+<thead>
+<tr><th>Description</th><th>Result</th></tr>
+</thead>
+<tbody>
+<tr><td>Repayment Strategy</td><td id="selectedStrategy"></td></tr>
+<tr><td>Combined Minimum Monthly Payments</td><td id="minimumPayments"></td></tr>
+<tr><td>Additional Monthly Payment</td><td id="extraPayment"></td></tr>
+<tr><td>Planned Monthly Debt Budget</td><td id="monthlyBudget"></td></tr>
+<tr><td>Estimated Repayment Period</td><td id="payoffPeriod"></td></tr>
+<tr><td>Total Principal</td><td id="principal"></td></tr>
+<tr><td>Total Interest</td><td id="interest"></td></tr>
+<tr><td>Total Amount Paid</td><td id="totalPaid"></td></tr>
+<tr><td>Payoff Period Without Extra Payments</td><td id="baselinePeriod"></td></tr>
+<tr><td>Interest Without Extra Payments</td><td id="baselineInterest"></td></tr>
+<tr><td>Estimated Time Saved</td><td id="timeSaved"></td></tr>
+</tbody>
+</table>
+
+</div>
+
+<h3>Compare Repayment Strategies</h3>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Strategy</th>
+<th>Payoff Period</th>
+<th>Total Interest</th>
+<th>Total Paid</th>
+</tr>
+</thead>
+<tbody id="comparison"></tbody>
+</table>
+</div>
+
+<h3>Individual Debt Payoff Summary</h3>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Debt</th>
+<th>Starting Balance</th>
+<th>Interest Paid</th>
+<th>Total Paid</th>
+<th>Payoff Month</th>
+</tr>
+</thead>
+<tbody id="debtSummary"></tbody>
+</table>
+</div>
+
+<details>
+<summary>View Complete Monthly Repayment Schedule</summary>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Month</th>
+<th>Payment</th>
+<th>Principal Paid</th>
+<th>Interest</th>
+<th>Remaining Debt</th>
+</tr>
+</thead>
+<tbody id="schedule"></tbody>
+</table>
+</div>
+
+</details>
+
+<p id="warning" class="notice" hidden></p>
+
+<p><small>These are estimated results based on fixed annual interest rates, monthly interest calculations and consistent payments. Actual lender calculations may differ.</small></p>
+
+</div>
+
+</section>
+
+<section class="card">
+
+<h2>What Is a Debt Payoff Calculator?</h2>
+
+<p>A debt payoff calculator estimates how long it may take to repay outstanding balances using a defined monthly repayment budget. It can help borrowers understand the relationship between interest rates, payment amounts and repayment duration.</p>
+
+<p>Unlike a calculator that evaluates only one loan, this tool allows multiple debts to be considered together. When one debt is paid off, its monthly payment is redirected toward the remaining debts.</p>
+
+<h2>Debt Avalanche Method</h2>
+
+<p>The debt avalanche method prioritizes debts with the highest annual interest rates. Required monthly payments are made on all outstanding debts, while additional funds are directed toward the highest-interest balance.</p>
+
+<p>Under the fixed-rate assumptions used by this calculator, prioritizing higher interest rates generally reduces total interest costs.</p>
+
+<h3>Example of Debt Avalanche Priority</h3>
+
+<div class="table-wrap">
+<table>
+<tr>
+<th>Debt</th>
+<th>Balance</th>
+<th>Annual Interest Rate</th>
+<th>Priority</th>
+</tr>
+<tr><td>Credit Card A</td><td>$5,000</td><td>24%</td><td>First</td></tr>
+<tr><td>Credit Card B</td><td>$2,000</td><td>18%</td><td>Second</td></tr>
+<tr><td>Personal Loan</td><td>$8,000</td><td>9%</td><td>Third</td></tr>
+</table>
+</div>
+
+<p>In this example, Credit Card A receives the additional payment because it has the highest interest rate.</p>
+
+<h2>Debt Snowball Method</h2>
+
+<p>The debt snowball method prioritizes the smallest outstanding balance. After required payments are made on all debts, additional funds are applied to the smallest remaining balance.</p>
+
+<p>Paying off a smaller debt first may provide a sense of progress and simplify the number of outstanding accounts. However, it can result in greater interest costs than prioritizing high-interest debts.</p>
+
+<h3>Example of Debt Snowball Priority</h3>
+
+<div class="table-wrap">
+<table>
+<tr>
+<th>Debt</th>
+<th>Balance</th>
+<th>Priority</th>
+</tr>
+<tr><td>Credit Card B</td><td>$2,000</td><td>First</td></tr>
+<tr><td>Credit Card A</td><td>$5,000</td><td>Second</td></tr>
+<tr><td>Personal Loan</td><td>$8,000</td><td>Third</td></tr>
+</table>
+</div>
+
+<h2>Debt Payoff Calculation Formula</h2>
+
+<p>The calculator estimates monthly interest using the following formulas:</p>
+
+<p><strong>Monthly Interest Rate = Annual Interest Rate ÷ 100 ÷ 12</strong></p>
+
+<p><strong>Monthly Interest = Outstanding Balance × Monthly Interest Rate</strong></p>
+
+<p><strong>Principal Reduction = Monthly Payment − Monthly Interest</strong></p>
+
+<p><strong>New Balance = Previous Balance + Monthly Interest − Monthly Payment</strong></p>
+
+<p>These calculations are repeated each month until all balances are cleared or the maximum supported repayment period is reached.</p>
+
+<h2>Worked Example: Monthly Interest</h2>
+
+<p>Consider a credit card balance of $5,000 with an annual interest rate of 24% and a monthly payment of $200.</p>
+
+<div class="table-wrap">
+<table>
+<tr><th>Description</th><th>Amount</th></tr>
+<tr><td>Starting balance</td><td>$5,000</td></tr>
+<tr><td>Annual interest rate</td><td>24%</td></tr>
+<tr><td>Monthly interest rate</td><td>2%</td></tr>
+<tr><td>First month's interest</td><td>$100</td></tr>
+<tr><td>Monthly payment</td><td>$200</td></tr>
+<tr><td>Principal reduction</td><td>$100</td></tr>
+<tr><td>Remaining balance</td><td>$4,900</td></tr>
+</table>
+</div>
+
+<p>If the borrower increases the first monthly payment to $300, the principal reduction becomes $200 and the remaining balance becomes $4,800.</p>
+
+<h2>Worked Example: Zero-Interest Debt</h2>
+
+<p>Suppose a borrower owes $1,200 at zero interest and pays $100 per month. The debt would be repaid in 12 months.</p>
+
+<p>Increasing the payment to $150 per month reduces the repayment period to eight months. There are no interest savings in this example because the original debt carries no interest, but the borrower becomes debt-free four months earlier.</p>
+
+<h2>How Additional Payments Affect Debt</h2>
+
+<p>Additional payments can reduce the outstanding principal more quickly. When interest is calculated on the remaining principal, reducing the balance can also reduce future interest charges.</p>
+
+<p>The actual benefit depends on the interest rate, repayment terms, payment timing and whether the lender applies additional payments directly to principal.</p>
+
+<h2>Understanding Payment Rollover</h2>
+
+<p>Payment rollover means maintaining the same overall repayment budget after an individual debt has been paid off.</p>
+
+<p>For example, a borrower pays $150 toward one debt and $250 toward another. After the first debt is cleared, the original $150 payment can be redirected toward the second debt, creating a combined monthly repayment budget of $400.</p>
+
+<p>This calculator automatically applies that principle to both repayment strategies.</p>
+
+<h2>Why Some Debts Take Longer to Repay</h2>
+
+<p>If a monthly payment is less than the interest charged, the debt balance may increase instead of decrease. This is sometimes called negative amortization.</p>
+
+<p>Additional fees, new purchases, missed payments and variable interest rates can also extend the repayment period. These factors are not included in the current calculator.</p>
+
+<h2>How to Use This Calculator</h2>
+
+<ol>
+<li>List each outstanding debt separately.</li>
+<li>Enter its current balance and annual interest rate.</li>
+<li>Enter the required monthly payment.</li>
+<li>Enter any additional amount available each month.</li>
+<li>Select the avalanche or snowball strategy.</li>
+<li>Choose the first payment month.</li>
+<li>Review the estimated repayment period and total interest.</li>
+<li>Compare the results using different monthly payment amounts.</li>
+</ol>
+
+<h2>Understanding the Interest Savings Estimate</h2>
+
+<p>The interest savings figure compares the selected repayment strategy with and without the additional monthly payment.</p>
+
+<p>Both calculations maintain their respective monthly repayment budgets and redirect released payments toward outstanding debts. This helps isolate the estimated effect of the additional payment.</p>
+
+<h2>Important Calculation Assumptions</h2>
+
+<ul>
+<li>Interest rates remain fixed throughout repayment.</li>
+<li>Interest is estimated monthly using the annual rate divided by twelve.</li>
+<li>Payments are made at the end of each monthly interest period.</li>
+<li>Required monthly payments remain fixed until the debt is cleared.</li>
+<li>No additional borrowing or new purchases occur.</li>
+<li>No late fees, annual fees or early repayment penalties are included.</li>
+<li>Released monthly payments are redirected toward remaining debts.</li>
+<li>The maximum simulated repayment period is 100 years.</li>
+<li>All entered debts use the same selected currency.</li>
+</ul>
+
+<h2>Frequently Asked Questions</h2>
+
+<h3>Which is better, debt snowball or debt avalanche?</h3>
+
+<p>The avalanche method generally prioritizes reducing interest costs, while the snowball method prioritizes eliminating smaller balances. The calculator allows both approaches to be compared using the same debt information and monthly budget.</p>
+
+<h3>Can I include credit cards and personal loans together?</h3>
+
+<p>Yes. Enter each account separately with its current balance, annual interest rate and monthly payment.</p>
+
+<h3>Can I enter a debt with zero interest?</h3>
+
+<p>Yes. Enter zero as the annual interest rate. The calculator will estimate repayment without interest charges for that account.</p>
+
+<h3>Does this calculator support variable interest rates?</h3>
+
+<p>No. Each entered annual interest rate is assumed to remain fixed. Recalculate whenever an interest rate changes.</p>
+
+<h3>Does the calculator account for daily credit card interest?</h3>
+
+<p>No. It uses a simplified monthly interest calculation. Actual credit card issuers may calculate interest using daily balances and different billing conventions.</p>
+
+<h3>What happens when a debt is paid off?</h3>
+
+<p>Its unused payment allocation is redirected toward remaining debts according to the selected repayment strategy.</p>
+
+<h3>Can I calculate debt repayment without extra payments?</h3>
+
+<p>Yes. Set the additional monthly payment to zero.</p>
+
+<h3>Does changing the currency convert my debt balances?</h3>
+
+<p>No. Currency selection changes the display format only. It does not perform foreign exchange conversions.</p>
+
+<h3>Does the calculator save my financial information?</h3>
+
+<p>No. Calculations are performed locally in your browser. The calculator does not store your entered debt balances.</p>
+
+<h3>Can the calculator guarantee my debt-free date?</h3>
+
+<p>No. The date is an estimate based on the entered information and stated assumptions. Actual repayment outcomes depend on lender terms, interest calculations and future payments.</p>
+
+<h2>Related Calculators</h2>
+
+<p>
+<a href="/loan-payment-calculator.html">Loan Payment Calculator</a> |
+<a href="/mortgage-calculator.html">Mortgage Calculator</a> |
+<a href="/compound-interest-calculator.html">Compound Interest Calculator</a> |
+<a href="/savings-calculator.html">Savings Calculator</a> |
+<a href="/salary-calculator.html">Salary Calculator</a> |
+<a href="/">Browse All Calculators</a>
+</p>
+
+<p><small>This calculator is intended for educational and financial planning purposes. It does not provide individualized financial advice. Confirm repayment terms and balances directly with your lenders.</small></p>
+
+</section>
+
+</main>
+
+<footer>
+<p>© 2026 Calculate All Things</p>
+<a href="/">Home</a>
+</footer>
+
+<script>
+
+const get=id=>document.getElementById(id);
+
+const MAX_MONTHS=1200;
+const EPS=0.0000001;
+
+function invalidate(){
+
+get("results").hidden=true;
+get("error").textContent="";
+
+}
+
+function money(value){
+
+return new Intl.NumberFormat("en-US",{
+style:"currency",
+currency:get("currency").value,
+minimumFractionDigits:2,
+maximumFractionDigits:2
+}).format(value);
+
+}
+
+function roundMoney(value){
+
+return Math.round((value+Number.EPSILON)*100)/100;
+
+}
+
+function addDebt(name="",balance=1000,rate=10,payment=100){
+
+const tbody=get("debts");
+
+if(tbody.rows.length>=50){
+
+get("error").textContent="A maximum of 50 debts is supported.";
+return;
+
+}
+
+const row=tbody.insertRow();
+
+const fields=[
+{type:"text",value:name,label:"Debt name"},
+{type:"number",value:balance,label:"Outstanding balance"},
+{type:"number",value:rate,label:"Annual interest rate"},
+{type:"number",value:payment,label:"Monthly payment"}
+];
+
+fields.forEach(field=>{
+
+const input=document.createElement("input");
+
+input.type=field.type;
+input.value=field.value;
+input.setAttribute("aria-label",field.label);
+
+if(field.type==="number"){
+
+input.min="0";
+input.step="0.01";
+
+}
+
+input.addEventListener("input",invalidate);
+
+row.insertCell().appendChild(input);
+
+});
+
+const remove=document.createElement("button");
+
+remove.type="button";
+remove.className="remove";
+remove.textContent="Remove";
+
+remove.onclick=()=>{
+
+row.remove();
+invalidate();
+
+};
+
+row.insertCell().appendChild(remove);
+
+invalidate();
+
+}
+
+function readNumber(input){
+
+return input.value.trim()===""
+? NaN : Number(input.value);
+
+}
+
+function monthLabel(start,offset){
+
+const parts=start.split("-").map(Number);
+
+const date=new Date(0);
+
+date.setUTCFullYear(parts[0],parts[1]-1+offset,1);
+
+return new Intl.DateTimeFormat("en-US",{
+month:"long",
+year:"numeric",
+timeZone:"UTC"
+}).format(date);
+
+}
+
+function duration(months){
+
+const years=Math.floor(months/12);
+const remainder=months%12;
+
+const parts=[];
+
+if(years){
+
+parts.push(years+" year"+(years===1?"":"s"));
+
+}
+
+if(remainder){
+
+parts.push(remainder+" month"+(remainder===1?"":"s"));
+
+}
+
+return parts.length?parts.join(", "):"0 months";
+
+}
+
+function simulate(original,extra,strategy){
+
+const debts=original.map(debt=>({
+
+...debt,
+remaining:debt.balance,
+interestPaid:0,
+totalPaid:0,
+payoffMonth:null
+
+}));
+
+const budget=roundMoney(
+original.reduce((sum,debt)=>sum+debt.payment,0)+extra
+);
+
+const schedule=[];
+
+let totalInterest=0;
+let totalPaid=0;
+
+function remainingTotal(){
+
+return roundMoney(
+debts.reduce((sum,debt)=>sum+debt.remaining,0)
+);
+
+}
+
+function applyPayment(debt,amount,month){
+
+const payment=roundMoney(
+Math.min(amount,debt.remaining)
+);
+
+debt.remaining=roundMoney(
+Math.max(0,debt.remaining-payment)
+);
+
+debt.totalPaid=roundMoney(debt.totalPaid+payment);
+
+if(debt.remaining<=EPS && debt.payoffMonth===null){
+
+debt.payoffMonth=month;
+
+}
+
+return payment;
+
+}
+
+for(let month=1;month<=MAX_MONTHS;month++){
+
+const startingBalance=remainingTotal();
+
+if(startingBalance<=EPS){
+
+break;
+
+}
+
+let monthInterest=0;
+let monthPaid=0;
+let available=budget;
+
+for(const debt of debts){
+
+if(debt.remaining<=EPS){
+
+continue;
+
+}
+
+const interest=roundMoney(
+debt.remaining*debt.rate/1200
+);
+
+debt.remaining=roundMoney(debt.remaining+interest);
+
+debt.interestPaid=roundMoney(
+debt.interestPaid+interest
+);
+
+monthInterest=roundMoney(monthInterest+interest);
+
+}
+
+for(const debt of debts){
+
+if(debt.remaining<=EPS){
+
+continue;
+
+}
+
+const payment=applyPayment(
+debt,
+Math.min(debt.payment,available),
+month
+);
+
+available=roundMoney(available-payment);
+
+monthPaid=roundMoney(monthPaid+payment);
+
+}
+
+const priority=debts.filter(
+debt=>debt.remaining>EPS
+);
+
+priority.sort((a,b)=>{
+
+if(strategy==="avalanche"){
+
+return b.rate-a.rate ||
+a.remaining-b.remaining ||
+a.id-b.id;
+
+}
+
+return a.remaining-b.remaining ||
+b.rate-a.rate ||
+a.id-b.id;
+
+});
+
+for(const debt of priority){
+
+if(available<=EPS){
+
+break;
+
+}
+
+const payment=applyPayment(debt,available,month);
+
+available=roundMoney(available-payment);
+
+monthPaid=roundMoney(monthPaid+payment);
+
+}
+
+totalInterest=roundMoney(
+totalInterest+monthInterest
+);
+
+totalPaid=roundMoney(totalPaid+monthPaid);
+
+const remaining=remainingTotal();
+
+schedule.push({
+
+month,
+payment:monthPaid,
+interest:monthInterest,
+principal:roundMoney(monthPaid-monthInterest),
+remaining
+
+});
+
+if(remaining<=EPS){
+
+return {
+
+complete:true,
+months:month,
+totalInterest,
+totalPaid,
+debts,
+schedule,
+remaining:0
+
+};
+
+}
+
+if(!Number.isFinite(remaining) ||
+remaining>1e15){
+
+break;
+
+}
+
+}
+
+return {
+
+complete:false,
+months:schedule.length,
+totalInterest,
+totalPaid,
+debts,
+schedule,
+remaining:remainingTotal()
+
+};
+
+}
+
+function appendRow(tbody,values){
+
+const row=tbody.insertRow();
+
+values.forEach(value=>{
+
+row.insertCell().textContent=value;
+
+});
+
+}
+
+function calculateDebt(){
+
+invalidate();
+
+function fail(message){
+
+get("error").textContent=message;
+
+}
+
+const extraInput=readNumber(get("extra"));
+
+const start=get("startMonth").value;
+
+if(!Number.isFinite(extraInput) ||
+extraInput<0 ||
+extraInput>1e12){
+
+fail("Enter a valid nonnegative additional monthly payment.");
+return;
+
+}
+
+const extra=roundMoney(extraInput);
+
+if(!/^\d{4}-\d{2}$/.test(start) ||
+Number(start.slice(0,4))<1 ||
+Number(start.slice(0,4))>9899 ||
+Number(start.slice(5))<1 ||
+Number(start.slice(5))>12){
+
+fail("Select a valid first payment month.");
+return;
+
+}
+
+const original=[];
+
+const rows=Array.from(get("debts").rows);
+
+for(let i=0;i<rows.length;i++){
+
+const inputs=rows[i].querySelectorAll("input");
+
+const name=inputs[0].value.trim()||
+"Debt "+(i+1);
+
+const balance=readNumber(inputs[1]);
+
+const rate=readNumber(inputs[2]);
+
+const payment=readNumber(inputs[3]);
+
+if(!Number.isFinite(balance) ||
+balance<0.01 ||
+balance>1e12 ||
+!Number.isFinite(rate) ||
+rate<0 ||
+rate>1000 ||
+!Number.isFinite(payment) ||
+payment<0 ||
+payment>1e12){
+
+fail("Check the balance, interest rate and monthly payment for "+name+".");
+return;
+
+}
+
+original.push({
+
+id:i,
+name,
+balance:roundMoney(balance),
+rate,
+payment:roundMoney(payment)
+
+});
+
+}
+
+if(original.length===0){
+
+fail("Add at least one outstanding debt.");
+return;
+
+}
+
+const principal=roundMoney(
+original.reduce((sum,debt)=>sum+debt.balance,0)
+);
+
+const minimum=roundMoney(
+original.reduce((sum,debt)=>sum+debt.payment,0)
+);
+
+const budget=roundMoney(minimum+extra);
+
+if(budget<=0){
+
+fail("Enter a positive total monthly repayment amount.");
+return;
+
+}
+
+const strategy=get("strategy").value;
+
+const avalanche=simulate(original,extra,"avalanche");
+
+const snowball=simulate(original,extra,"snowball");
+
+const selected=strategy==="avalanche"
+? avalanche : snowball;
+
+const baseline=simulate(original,0,strategy);
+
+const complete=selected.complete;
+
+const strategyName=strategy==="avalanche"
+? "Debt Avalanche" : "Debt Snowball";
+
+get("totalDebt").textContent=money(principal);
+
+get("debtFree").textContent=complete
+? monthLabel(start,selected.months-1)
+: "Not reached";
+
+get("totalInterest").textContent=complete
+? money(selected.totalInterest)
+: "Not determined";
+
+get("interestSavings").textContent=
+complete && baseline.complete
+? money(roundMoney(
+baseline.totalInterest-selected.totalInterest
+))
+: "Not determined";
+
+get("selectedStrategy").textContent=strategyName;
+
+get("minimumPayments").textContent=money(minimum);
+
+get("extraPayment").textContent=money(extra);
+
+get("monthlyBudget").textContent=money(budget);
+
+get("payoffPeriod").textContent=complete
+? duration(selected.months)
+: "Not reached within simulation";
+
+get("principal").textContent=money(principal);
+
+get("interest").textContent=complete
+? money(selected.totalInterest)
+: "Not determined";
+
+get("totalPaid").textContent=complete
+? money(selected.totalPaid)
+: "Not determined";
+
+get("baselinePeriod").textContent=baseline.complete
+? duration(baseline.months)
+: "Not reached within simulation";
+
+get("baselineInterest").textContent=baseline.complete
+? money(baseline.totalInterest)
+: "Not determined";
+
+get("timeSaved").textContent=
+complete && baseline.complete
+? duration(Math.max(0,baseline.months-selected.months))
+: "Not determined";
+
+const comparison=get("comparison");
+
+comparison.replaceChildren();
+
+[
+["Debt Avalanche",avalanche],
+["Debt Snowball",snowball]
+].forEach(([name,result])=>{
+
+appendRow(comparison,[
+
+name,
+result.complete?duration(result.months):"Not reached",
+result.complete?money(result.totalInterest):"Not determined",
+result.complete?money(result.totalPaid):"Not determined"
+
+]);
+
+});
+
+const summary=get("debtSummary");
+
+summary.replaceChildren();
+
+selected.debts.forEach(debt=>{
+
+appendRow(summary,[
+
+debt.name,
+money(debt.balance),
+debt.payoffMonth!==null
+?money(debt.interestPaid)
+:money(debt.interestPaid)+" to date",
+debt.payoffMonth!==null
+?money(debt.totalPaid)
+:money(debt.totalPaid)+" to date",
+debt.payoffMonth!==null
+?monthLabel(start,debt.payoffMonth-1)
+:"Not reached"
+
+]);
+
+});
+
+const schedule=get("schedule");
+
+schedule.replaceChildren();
+
+selected.schedule.forEach(record=>{
+
+appendRow(schedule,[
+
+monthLabel(start,record.month-1),
+money(record.payment),
+money(record.principal),
+money(record.interest),
+money(record.remaining)
+
+]);
+
+});
+
+const warnings=[];
+
+if(!complete){
+
+warnings.push(
+"The selected payment plan did not clear all debts within the simulation limit. Review your monthly payment budget and interest rates."
+);
+
+}
+
+if(!baseline.complete){
+
+warnings.push(
+"The comparison without extra payments did not reach full repayment. Interest and time savings cannot be determined."
+);
+
+}
+
+if(original.some(debt=>
+debt.payment<roundMoney(debt.balance*debt.rate/1200)
+)){
+
+warnings.push(
+"At least one entered minimum payment is below its estimated first-month interest. Its balance may grow unless additional payments cover the difference."
+);
+
+}
+
+if(original.some(debt=>debt.payment===0)){
+
+warnings.push(
+"At least one debt has a zero required monthly payment. Confirm that this matches your lender's terms."
+);
+
+}
+
+get("warning").textContent=warnings.join(" ");
+
+get("warning").hidden=warnings.length===0;
+
+get("results").hidden=false;
+
+}
+
+function resetCalculator(){
+
+get("debts").replaceChildren();
+
+get("currency").value="USD";
+
+get("strategy").value="avalanche";
+
+get("extra").value=200;
+
+const now=new Date();
+
+get("startMonth").value=
+now.getFullYear()+"-"+
+String(now.getMonth()+1).padStart(2,"0");
+
+addDebt("Credit Card A",5000,24,200);
+addDebt("Credit Card B",2000,18,100);
+addDebt("Personal Loan",8000,9,250);
+
+invalidate();
+
+}
+
+["currency","strategy","extra","startMonth"].forEach(id=>{
+
+get(id).addEventListener("input",invalidate);
+get(id).addEventListener("change",invalidate);
+
+});
+
+resetCalculator();
+calculateDebt();
+
+</script>
+
+</body>
+</html>
