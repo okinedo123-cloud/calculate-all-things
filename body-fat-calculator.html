@@ -1,0 +1,821 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Body Fat Calculator – Body Fat Percentage and Lean Body Mass | Calculate All Things</title>
+<meta name="description" content="Estimate adult body fat percentage, fat mass and lean body mass using the traditional US Navy circumference-based method. Supports metric and imperial measurements.">
+<link rel="canonical" href="https://calculateallthings.com/body-fat-calculator.html">
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f7fb;color:#193047;line-height:1.7}
+header{background:#123c69;color:white;text-align:center;padding:25px}
+header h1{margin:0}
+nav{background:white;text-align:center;padding:15px}
+nav a{color:#145b9b;margin:8px;text-decoration:none}
+main{max-width:950px;margin:25px auto;padding:0 15px}
+.card{background:white;border-radius:12px;padding:25px;margin-bottom:22px;box-shadow:0 3px 15px #123c6915}
+h2,h3{color:#123c69}
+label{display:block;font-weight:bold;margin-top:12px}
+input,select{width:100%;padding:12px;border:1px solid #aebfcd;border-radius:7px;font-size:16px}
+button{background:#1463a5;color:white;border:0;border-radius:7px;padding:12px;font-size:16px;cursor:pointer}
+button:hover{filter:brightness(.9)}
+.actions{display:flex;gap:10px;margin-top:20px}
+.calculate{background:#27854b;flex:1}
+.reset{background:#526779}
+.fields,.summary{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.result{background:#eaf5ff;padding:20px;border-radius:10px;margin-top:20px}
+.metric{background:white;border-radius:9px;padding:18px;text-align:center}
+.metric strong{display:block;font-size:26px;color:#123c69}
+table{width:100%;border-collapse:collapse;margin:15px 0}
+td,th{padding:12px;border-bottom:1px solid #ddd;text-align:left}
+th{background:#123c69;color:white}
+.table-wrap{overflow-x:auto}
+.notice{background:#fff5df;padding:15px;border-radius:8px;margin-top:15px}
+#error{color:#b00020}
+.bar{display:flex;height:32px;border-radius:8px;overflow:hidden;background:#ddd}
+.fat{background:#d6a13d}
+.lean{background:#1463a5}
+.legend{display:flex;flex-wrap:wrap;gap:20px;margin-top:10px}
+.dot{display:inline-block;width:13px;height:13px;border-radius:3px;margin-right:5px}
+footer{text-align:center;padding:25px;color:#526779}
+a{color:#145b9b}
+small{color:#526779}
+[hidden]{display:none!important}
+@media(max-width:600px){
+.card{padding:15px}
+.fields,.summary{grid-template-columns:1fr}
+td,th{padding:8px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>Body Fat Calculator</h1>
+<p>Calculate All Things</p>
+</header>
+
+<nav>
+<a href="/">Home</a>
+<a href="/bmi-calculator.html">BMI Calculator</a>
+<a href="/calorie-calculator.html">Calorie Calculator</a>
+</nav>
+
+<main>
+
+<section class="card">
+
+<h2>Estimate Your Body Fat Percentage</h2>
+
+<p>Calculate an approximate body fat percentage, fat mass and lean body mass using the traditional US Navy circumference-based estimation method.</p>
+
+<p>This calculator is intended for adults aged 18 years and older. It is not suitable for pregnancy, children or clinical diagnosis.</p>
+
+<div class="fields">
+
+<div>
+<label for="sex">Body Composition Formula</label>
+<select id="sex" onchange="changeSex()">
+<option value="male">Male</option>
+<option value="female">Female</option>
+</select>
+</div>
+
+<div>
+<label for="units">Measurement System</label>
+<select id="units" onchange="changeUnits()">
+<option value="metric">Metric – cm and kg</option>
+<option value="imperial">Imperial – inches and pounds</option>
+</select>
+</div>
+
+<div>
+<label for="age">Age (Years)</label>
+<input id="age" type="number" min="18" max="120" step="1" value="40">
+</div>
+
+<div>
+<label for="weight">Body Weight (<span class="weightUnit">kg</span>)</label>
+<input id="weight" type="number" min="0.1" step="0.01" value="80">
+</div>
+
+<div>
+<label for="height">Height (<span class="lengthUnit">cm</span>)</label>
+<input id="height" type="number" min="0.1" step="0.01" value="180">
+</div>
+
+<div>
+<label for="neck">Neck Circumference (<span class="lengthUnit">cm</span>)</label>
+<input id="neck" type="number" min="0.1" step="0.01" value="38">
+</div>
+
+<div>
+<label for="waist"><span id="waistLabel">Abdominal Circumference</span> (<span class="lengthUnit">cm</span>)</label>
+<input id="waist" type="number" min="0.1" step="0.01" value="90">
+<small id="waistHelp">Measure horizontally at the level of the navel.</small>
+</div>
+
+<div id="hipField" hidden>
+<label for="hip">Hip Circumference (<span class="lengthUnit">cm</span>)</label>
+<input id="hip" type="number" min="0.1" step="0.01" value="100">
+<small>Measure around the widest part of the buttocks.</small>
+</div>
+
+</div>
+
+<div class="actions">
+<button type="button" class="calculate" onclick="calculate()">Calculate Body Fat</button>
+<button type="button" class="reset" onclick="resetCalculator()">Reset</button>
+</div>
+
+<p id="error" role="alert"></p>
+
+<div id="results" class="result" aria-live="polite" hidden>
+
+<h3>Your Estimated Body Composition</h3>
+
+<div class="summary">
+
+<div class="metric">
+Estimated Body Fat
+<strong id="bodyFat"></strong>
+</div>
+
+<div class="metric">
+Estimated Lean Mass Percentage
+<strong id="leanPercent"></strong>
+</div>
+
+<div class="metric">
+Estimated Fat Mass
+<strong id="fatMass"></strong>
+</div>
+
+<div class="metric">
+Estimated Lean Body Mass
+<strong id="leanMass"></strong>
+</div>
+
+</div>
+
+<h3>Estimated Body Composition Distribution</h3>
+
+<div class="bar" id="compositionBar" role="img">
+<div id="fatBar" class="fat"></div>
+<div id="leanBar" class="lean"></div>
+</div>
+
+<div class="legend">
+<span><span class="dot" style="background:#d6a13d"></span>Estimated fat mass</span>
+<span><span class="dot" style="background:#1463a5"></span>Estimated lean mass</span>
+</div>
+
+<h3>Detailed Calculation Summary</h3>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Measurement</th><th>Result</th></tr>
+</thead>
+<tbody>
+<tr><td>Estimation method</td><td>Traditional US Navy circumference method</td></tr>
+<tr><td>Formula selected</td><td id="resultSex"></td></tr>
+<tr><td>Age</td><td id="resultAge"></td></tr>
+<tr><td>Body weight</td><td id="resultWeight"></td></tr>
+<tr><td>Height</td><td id="resultHeight"></td></tr>
+<tr><td>Neck circumference</td><td id="resultNeck"></td></tr>
+<tr><td>Abdominal or waist circumference</td><td id="resultWaist"></td></tr>
+<tr id="hipRow" hidden><td>Hip circumference</td><td id="resultHip"></td></tr>
+<tr><td>Estimated body fat percentage</td><td id="resultFat"></td></tr>
+<tr><td>Estimated lean mass percentage</td><td id="resultLean"></td></tr>
+<tr><td>Estimated fat mass</td><td id="resultFatMass"></td></tr>
+<tr><td>Estimated lean body mass</td><td id="resultLeanMass"></td></tr>
+<tr><td>Body mass index (BMI)</td><td id="resultBMI"></td></tr>
+<tr><td>Waist-to-height ratio</td><td id="resultRatio"></td></tr>
+</tbody>
+</table>
+</div>
+
+<p><small>Age is used to confirm adult eligibility. It is not a variable in these circumference-based equations.</small></p>
+
+<p class="notice" id="warning" hidden></p>
+
+<p class="notice">
+<strong>Medical disclaimer:</strong> These results are approximate estimates, not direct measurements of body fat or a diagnosis of health status. Do not use them alone to establish a target weight, restrict food intake or make medical treatment decisions.
+</p>
+
+</div>
+
+</section>
+
+<section class="card">
+
+<h2>What Is Body Fat Percentage?</h2>
+
+<p>Body fat percentage describes the proportion of total body weight made up of fat tissue. It differs from body weight because individuals with the same weight can have different amounts of fat, muscle, bone and other tissues.</p>
+
+<p>Body fat performs important physiological functions, including energy storage, insulation, protection of organs and participation in hormonal and metabolic processes.</p>
+
+<p>Both unusually low and excessive body fat may be associated with health concerns. A single estimated percentage does not establish whether an individual is healthy.</p>
+
+<h2>How Does the Body Fat Calculator Work?</h2>
+
+<p>This calculator uses traditional circumference-based equations commonly associated with the US Navy body composition estimation method.</p>
+
+<p>The equations use height and selected body circumferences to estimate body fat percentage without requiring specialized laboratory equipment.</p>
+
+<p>All circumference measurements are converted to inches before applying the equations, even when the metric measurement system is selected.</p>
+
+<h3>Male Body Fat Formula</h3>
+
+<p><strong>Body Fat % = 86.010 × log10(Abdomen − Neck) − 70.041 × log10(Height) + 36.76</strong></p>
+
+<p>The male equation uses abdominal circumference, neck circumference and height.</p>
+
+<h3>Female Body Fat Formula</h3>
+
+<p><strong>Body Fat % = 163.205 × log10(Waist + Hip − Neck) − 97.684 × log10(Height) − 78.387</strong></p>
+
+<p>The female equation uses waist circumference, hip circumference, neck circumference and height.</p>
+
+<p>These are empirical estimation equations derived from population measurements. Their accuracy can vary across individuals and populations. They should not be confused with current official military fitness assessment procedures.</p>
+
+<h2>How to Take Accurate Measurements</h2>
+
+<p>Use a flexible, nonstretchable measuring tape. Measurements should be taken consistently, without compressing the skin or pulling the tape excessively tight.</p>
+
+<h3>Height</h3>
+
+<p>Stand upright without shoes on a level surface. Keep your head in a neutral position and measure from the floor to the top of your head.</p>
+
+<h3>Body Weight</h3>
+
+<p>Use a reliable scale on a firm, level surface. For comparisons over time, use similar clothing and measurement conditions.</p>
+
+<h3>Neck Circumference</h3>
+
+<p>Measure just below the larynx, keeping the head upright and shoulders relaxed. Avoid measuring directly over the Adam's apple.</p>
+
+<h3>Male Abdominal Circumference</h3>
+
+<p>Measure horizontally around the abdomen at the level of the navel. Keep the abdomen relaxed and take the measurement after a normal exhalation.</p>
+
+<h3>Female Waist Circumference</h3>
+
+<p>Measure horizontally around the natural waist, generally the narrowest part of the abdomen between the lower ribs and the hips. Avoid holding your breath or drawing in the abdomen.</p>
+
+<h3>Hip Circumference</h3>
+
+<p>Measure horizontally around the widest portion of the hips and buttocks while standing upright.</p>
+
+<p>If repeated measurements differ substantially, repeat the measurement carefully. Small circumference differences can change the estimated body fat percentage.</p>
+
+<h2>Understanding Fat Mass and Lean Body Mass</h2>
+
+<h3>Fat Mass</h3>
+
+<p>Estimated fat mass represents the portion of body weight attributed to fat tissue.</p>
+
+<p><strong>Fat Mass = Body Weight × Body Fat Percentage ÷ 100</strong></p>
+
+<h3>Lean Body Mass</h3>
+
+<p>For this calculator, estimated lean body mass is the remaining nonfat portion of body weight. It includes muscle, bone, organs, body water and other nonfat tissues.</p>
+
+<p><strong>Estimated Lean Body Mass = Body Weight − Estimated Fat Mass</strong></p>
+
+<p>Lean body mass is not the same as skeletal muscle mass. This calculator cannot determine the amount of skeletal muscle independently.</p>
+
+<h2>Worked Example: Body Composition</h2>
+
+<p>Suppose an adult weighs 80 kilograms and has an estimated body fat percentage of 20%.</p>
+
+<div class="table-wrap">
+<table>
+<tr><th>Calculation</th><th>Result</th></tr>
+<tr><td>Total body weight</td><td>80 kg</td></tr>
+<tr><td>Estimated body fat percentage</td><td>20%</td></tr>
+<tr><td>Estimated fat mass: 80 × 0.20</td><td>16 kg</td></tr>
+<tr><td>Estimated lean body mass: 80 − 16</td><td>64 kg</td></tr>
+<tr><td>Estimated lean mass percentage</td><td>80%</td></tr>
+</table>
+</div>
+
+<p>The fat mass and lean mass add up to the total body weight. This example illustrates the relationship between these measurements, not a recommended body fat target.</p>
+
+<h2>Body Fat Percentage Versus BMI</h2>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Feature</th><th>Body Fat Estimate</th><th>BMI</th></tr>
+</thead>
+<tbody>
+<tr><td>Primary purpose</td><td>Estimate body composition</td><td>Weight relative to height</td></tr>
+<tr><td>Measurements</td><td>Height and circumferences</td><td>Height and weight</td></tr>
+<tr><td>Directly measures body fat</td><td>No</td><td>No</td></tr>
+<tr><td>Distinguishes fat and lean mass</td><td>Provides an estimate</td><td>No</td></tr>
+<tr><td>Establishes individual health status</td><td>No</td><td>No</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>BMI is calculated by dividing body weight in kilograms by height in meters squared.</p>
+
+<p><strong>BMI = Weight in Kilograms ÷ Height in Meters Squared</strong></p>
+
+<p>Neither BMI nor circumference-based body fat estimates should be interpreted without considering individual circumstances.</p>
+
+<h2>What Is the Waist-to-Height Ratio?</h2>
+
+<p>The waist-to-height ratio compares waist circumference with height using the same measurement units.</p>
+
+<p><strong>Waist-to-Height Ratio = Waist Circumference ÷ Height</strong></p>
+
+<p>For the male formula, this calculator uses the entered abdominal measurement at the navel. For the female formula, it uses the entered natural waist measurement. These measurement sites differ and may not match the protocol used in other clinical screening tools.</p>
+
+<h2>Other Methods of Assessing Body Composition</h2>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Method</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td>Circumference measurements</td><td>Estimates body fat using body measurements and mathematical equations.</td></tr>
+<tr><td>Skinfold measurements</td><td>Uses calipers to measure subcutaneous skinfold thickness.</td></tr>
+<tr><td>Bioelectrical impedance analysis</td><td>Estimates body composition from electrical impedance. Results can be affected by hydration.</td></tr>
+<tr><td>DXA scanning</td><td>Uses low-dose X-rays to estimate fat mass, lean soft tissue and bone mineral content.</td></tr>
+<tr><td>Air displacement plethysmography</td><td>Estimates body composition using body volume and density.</td></tr>
+<tr><td>Hydrostatic weighing</td><td>Estimates body density using underwater weighing.</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Every body composition assessment method has assumptions, limitations and measurement uncertainty.</p>
+
+<h2>Factors That May Affect Accuracy</h2>
+
+<ul>
+<li>Incorrect measuring tape placement.</li>
+<li>Differences in posture or breathing during measurement.</li>
+<li>Individual differences in body shape and fat distribution.</li>
+<li>Unusually high muscularity.</li>
+<li>Age-related changes in body composition.</li>
+<li>Fluid retention, swelling or abdominal distension.</li>
+<li>Pregnancy and postpartum body changes.</li>
+<li>Differences between an individual and the population used to develop the equations.</li>
+</ul>
+
+<h2>Frequently Asked Questions</h2>
+
+<h3>Is this calculator a direct measurement of body fat?</h3>
+
+<p>No. It estimates body fat using mathematical equations based on circumference measurements.</p>
+
+<h3>Why does the calculator use different male and female formulas?</h3>
+
+<p>The equations were developed using sex-specific body measurement relationships. They may not accurately represent everyone, particularly when body composition differs substantially from the populations used to develop them.</p>
+
+<h3>Does age affect the calculation?</h3>
+
+<p>Age is not included in these specific equations. However, age-related changes in body composition can affect their accuracy.</p>
+
+<h3>Does lean body mass mean muscle mass?</h3>
+
+<p>No. Lean mass includes muscle, bone, organs, water and other nonfat components.</p>
+
+<h3>Can this calculator measure visceral fat?</h3>
+
+<p>No. It cannot distinguish visceral fat from subcutaneous fat or measure fat around individual organs.</p>
+
+<h3>Can I use this calculator during pregnancy?</h3>
+
+<p>No. Pregnancy-related changes in weight and body circumference make these equations unsuitable for that purpose.</p>
+
+<h3>Can children use this calculator?</h3>
+
+<p>No. This tool is intended for adults. Children and adolescents require age-appropriate assessment methods.</p>
+
+<h3>Can I use this result to determine my ideal weight?</h3>
+
+<p>No. A suitable weight or body composition goal depends on individual health, nutritional needs, medical history and other factors.</p>
+
+<h3>Why might my result differ from a smart scale?</h3>
+
+<p>Smart scales commonly use bioelectrical impedance rather than circumference-based equations. Differences in measurement methods, hydration and underlying assumptions can produce different estimates.</p>
+
+<h3>Are my measurements stored?</h3>
+
+<p>The calculation code runs locally in your browser and does not transmit or store the measurements you enter.</p>
+
+<h2>References and Further Reading</h2>
+
+<p>Hodgdon JA and Beckett MB. Prediction of Percent Body Fat for U.S. Navy Men from Body Circumferences and Height. Naval Health Research Center, 1984.</p>
+
+<p>Hodgdon JA and Beckett MB. Prediction of Percent Body Fat for U.S. Navy Women from Body Circumferences and Height. Naval Health Research Center, 1984.</p>
+
+<p><a href="https://www.cdc.gov/bmi/" target="_blank" rel="noopener noreferrer">Centers for Disease Control and Prevention – Body Mass Index</a></p>
+
+<p><a href="https://pubmed.ncbi.nlm.nih.gov/?term=Hodgdon+Beckett+body+fat+circumference" target="_blank" rel="noopener noreferrer">PubMed – Circumference-Based Body Composition Research</a></p>
+
+<h2>Related Calculators</h2>
+
+<p>
+<a href="/bmi-calculator.html">BMI Calculator</a> |
+<a href="/calorie-calculator.html">Calorie Calculator</a> |
+<a href="/age-calculator.html">Age Calculator</a> |
+<a href="/">Browse All Calculators</a>
+</p>
+
+</section>
+
+</main>
+
+<footer>
+<p>© 2026 Calculate All Things</p>
+<a href="/">Home</a>
+</footer>
+
+<script>
+
+const get=id=>document.getElementById(id);
+
+let previousUnits="metric";
+
+function put(id,value){
+
+get(id).textContent=value;
+
+}
+
+function number(id){
+
+const value=get(id).value.trim();
+
+return value===""?NaN:Number(value);
+
+}
+
+function invalidate(){
+
+get("results").hidden=true;
+
+put("error","");
+
+}
+
+function changeSex(){
+
+const female=get("sex").value==="female";
+
+get("hipField").hidden=!female;
+
+put("waistLabel",female?"Waist Circumference":"Abdominal Circumference");
+
+put("waistHelp",female
+?"Measure horizontally around the natural waist."
+:"Measure horizontally at the level of the navel.");
+
+invalidate();
+
+}
+
+function updateUnitLabels(){
+
+const metric=get("units").value==="metric";
+
+document.querySelectorAll(".lengthUnit").forEach(element=>{
+
+element.textContent=metric?"cm":"in";
+
+});
+
+document.querySelectorAll(".weightUnit").forEach(element=>{
+
+element.textContent=metric?"kg":"lb";
+
+});
+
+}
+
+function changeUnits(){
+
+const next=get("units").value;
+
+if(next!==previousUnits){
+
+const toImperial=next==="imperial";
+
+["height","neck","waist","hip"].forEach(id=>{
+
+const value=number(id);
+
+if(Number.isFinite(value)){
+
+get(id).value=(toImperial?value/2.54:value*2.54).toFixed(2);
+
+}
+
+});
+
+const weight=number("weight");
+
+if(Number.isFinite(weight)){
+
+get("weight").value=(toImperial
+?weight/0.45359237
+:weight*0.45359237).toFixed(2);
+
+}
+
+previousUnits=next;
+
+}
+
+updateUnitLabels();
+
+invalidate();
+
+}
+
+function calculate(){
+
+invalidate();
+
+const sex=get("sex").value;
+
+const metric=get("units").value==="metric";
+
+const age=number("age");
+
+const weight=number("weight");
+
+const height=number("height");
+
+const neck=number("neck");
+
+const waist=number("waist");
+
+const hip=number("hip");
+
+const female=sex==="female";
+
+if(!Number.isInteger(age)||age<18||age>120){
+
+put("error","Enter an adult age between 18 and 120 years.");
+
+return;
+
+}
+
+const required=[weight,height,neck,waist];
+
+if(female)required.push(hip);
+
+if(required.some(value=>!Number.isFinite(value)||value<=0)){
+
+put("error","Enter valid positive measurements in all required fields.");
+
+return;
+
+}
+
+const heightCm=metric?height:height*2.54;
+
+const weightKg=metric?weight:weight*0.45359237;
+
+const neckCm=metric?neck:neck*2.54;
+
+const waistCm=metric?waist:waist*2.54;
+
+const hipCm=metric?hip:hip*2.54;
+
+if(heightCm<100||heightCm>250){
+
+put("error","Enter a height between 100 and 250 cm, or its equivalent in inches.");
+
+return;
+
+}
+
+if(weightKg<20||weightKg>500){
+
+put("error","Enter a body weight between 20 and 500 kg, or its equivalent in pounds.");
+
+return;
+
+}
+
+if(neckCm<15||neckCm>100||
+waistCm<30||waistCm>300||
+(female&&(hipCm<30||hipCm>300))){
+
+put("error","One or more circumference measurements are outside this calculator's supported range. Check the measurement units and values.");
+
+return;
+
+}
+
+if(waistCm<=neckCm){
+
+put("error","The waist or abdominal circumference must be greater than the neck circumference. Check your measurements.");
+
+return;
+
+}
+
+const heightIn=heightCm/2.54;
+
+const neckIn=neckCm/2.54;
+
+const waistIn=waistCm/2.54;
+
+const hipIn=hipCm/2.54;
+
+const circumference=female
+
+?waistIn+hipIn-neckIn
+
+:waistIn-neckIn;
+
+if(circumference<=0){
+
+put("error","The circumference combination is invalid for the selected equation.");
+
+return;
+
+}
+
+let fat;
+
+if(female){
+
+fat=163.205*Math.log10(circumference)
+
+-97.684*Math.log10(heightIn)
+
+-78.387;
+
+}else{
+
+fat=86.010*Math.log10(circumference)
+
+-70.041*Math.log10(heightIn)
+
++36.76;
+
+}
+
+if(!Number.isFinite(fat)||fat<=0||fat>=100){
+
+put("error","These measurements produce an invalid body fat estimate. Check the measurements or use a different assessment method.");
+
+return;
+
+}
+
+const lean=100-fat;
+
+const fatMass=weight*fat/100;
+
+const leanMass=weight-fatMass;
+
+const bmi=weightKg/Math.pow(heightCm/100,2);
+
+const ratio=waistCm/heightCm;
+
+const weightUnit=metric?"kg":"lb";
+
+const lengthUnit=metric?"cm":"in";
+
+const percent=value=>value.toFixed(1)+"%";
+
+const mass=value=>value.toFixed(2)+" "+weightUnit;
+
+const length=value=>value.toFixed(2)+" "+lengthUnit;
+
+put("bodyFat",percent(fat));
+
+put("leanPercent",percent(lean));
+
+put("fatMass",mass(fatMass));
+
+put("leanMass",mass(leanMass));
+
+put("resultSex",female?"Female":"Male");
+
+put("resultAge",age+" years");
+
+put("resultWeight",mass(weight));
+
+put("resultHeight",length(height));
+
+put("resultNeck",length(neck));
+
+put("resultWaist",length(waist));
+
+get("hipRow").hidden=!female;
+
+if(female){
+
+put("resultHip",length(hip));
+
+}
+
+put("resultFat",percent(fat));
+
+put("resultLean",percent(lean));
+
+put("resultFatMass",mass(fatMass));
+
+put("resultLeanMass",mass(leanMass));
+
+put("resultBMI",bmi.toFixed(1)+" kg/m²");
+
+put("resultRatio",ratio.toFixed(3));
+
+get("fatBar").style.width=fat+"%";
+
+get("leanBar").style.width=lean+"%";
+
+get("compositionBar").setAttribute(
+
+"aria-label",
+
+"Estimated fat mass "+percent(fat)+
+
+", estimated lean mass "+percent(lean)
+
+);
+
+const warnings=[];
+
+if(fat<5||fat>60){
+
+warnings.push(
+"The estimate is unusually extreme. Circumference-based equations may be unreliable for these measurements. Consider professional assessment."
+);
+
+}
+
+if(age>=65){
+
+warnings.push(
+"Age-related changes in muscle mass and fat distribution may reduce the accuracy of this estimate."
+);
+
+}
+
+put("warning",warnings.join(" "));
+
+get("warning").hidden=warnings.length===0;
+
+get("results").hidden=false;
+
+}
+
+function resetCalculator(){
+
+get("sex").value="male";
+
+get("units").value="metric";
+
+previousUnits="metric";
+
+get("age").value=40;
+
+get("weight").value=80;
+
+get("height").value=180;
+
+get("neck").value=38;
+
+get("waist").value=90;
+
+get("hip").value=100;
+
+updateUnitLabels();
+
+changeSex();
+
+}
+
+document.querySelectorAll("input,select").forEach(element=>{
+
+element.addEventListener("input",invalidate);
+
+element.addEventListener("change",invalidate);
+
+});
+
+resetCalculator();
+
+</script>
+
+</body>
+</html>
