@@ -1,0 +1,817 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Calorie Calculator – BMR and Daily Calorie Needs | Calculate All Things</title>
+
+<meta name="description" content="Estimate daily calorie requirements, basal metabolic rate, total daily energy expenditure and calorie needs for weight maintenance, weight loss and weight gain.">
+
+<link rel="canonical" href="https://calculateallthings.com/calorie-calculator.html">
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f7fb;color:#193047;line-height:1.7}
+header{background:#123c69;color:white;text-align:center;padding:25px}
+header h1{margin:0}
+nav{background:white;text-align:center;padding:15px}
+nav a{color:#145b9b;margin:8px;text-decoration:none}
+main{max-width:950px;margin:25px auto;padding:0 15px}
+.card{background:white;border-radius:12px;padding:25px;margin-bottom:22px;box-shadow:0 3px 15px #123c6915}
+h2,h3{color:#123c69}
+label{display:block;font-weight:bold;margin-top:12px}
+input,select{width:100%;padding:12px;border:1px solid #aebfcd;border-radius:7px;font-size:16px}
+button{background:#1463a5;color:white;border:0;border-radius:7px;padding:12px;font-size:16px;cursor:pointer}
+button:hover{filter:brightness(.9)}
+.actions{display:flex;gap:10px;margin-top:20px}
+.calculate{background:#27854b;flex:1}
+.reset{background:#526779}
+.fields,.summary{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.result{background:#eaf5ff;padding:20px;border-radius:10px;margin-top:20px}
+.metric{background:white;border-radius:9px;padding:18px;text-align:center}
+.metric strong{display:block;font-size:28px;color:#123c69}
+table{width:100%;border-collapse:collapse;margin:15px 0}
+td,th{padding:12px;border-bottom:1px solid #ddd;text-align:left}
+th{background:#123c69;color:white}
+.table-wrap{overflow-x:auto}
+.notice{background:#fff5df;padding:15px;border-radius:8px;margin-top:15px}
+#error{color:#b00020}
+.bar-track{height:24px;background:#dce5ed;border-radius:6px;overflow:hidden}
+.bar{height:100%;background:#1463a5;border-radius:6px}
+.bar-label{display:flex;justify-content:space-between;gap:10px;margin-top:15px}
+footer{text-align:center;padding:25px;color:#526779}
+a{color:#145b9b}
+[hidden]{display:none!important}
+@media(max-width:600px){
+.card{padding:15px}
+.fields,.summary{grid-template-columns:1fr}
+td,th{padding:8px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>Calorie Calculator</h1>
+<p>Calculate All Things</p>
+</header>
+
+<nav>
+<a href="/">Home</a>
+<a href="/bmi-calculator.html">BMI Calculator</a>
+<a href="/scientific-calculator.html">Scientific Calculator</a>
+</nav>
+
+<main>
+
+<section class="card">
+
+<h2>Daily Calorie Requirements Calculator</h2>
+
+<p>Estimate how many calories your body uses at rest and throughout the day based on your age, weight, height and physical activity level.</p>
+
+<p>This calculator is designed for nonpregnant, nonbreastfeeding adults aged 18 years and older.</p>
+
+<div class="fields">
+
+<div>
+<label for="units">Measurement System</label>
+<select id="units" onchange="changeUnits()">
+<option value="metric">Metric – kilograms and centimeters</option>
+<option value="us">US – pounds, feet and inches</option>
+</select>
+</div>
+
+<div>
+<label for="sex">Sex Used in BMR Equation</label>
+<select id="sex">
+<option value="male">Male</option>
+<option value="female">Female</option>
+</select>
+</div>
+
+<div>
+<label for="age">Age in Years</label>
+<input id="age" type="number" min="18" max="120" step="1" value="40">
+</div>
+
+<div>
+<label for="activity">Physical Activity Level</label>
+<select id="activity">
+<option value="1.2">Sedentary – little exercise</option>
+<option value="1.375">Lightly active – exercise 1–3 days/week</option>
+<option value="1.55" selected>Moderately active – exercise 3–5 days/week</option>
+<option value="1.725">Very active – exercise 6–7 days/week</option>
+<option value="1.9">Extra active – demanding physical activity</option>
+</select>
+</div>
+
+</div>
+
+<div id="metricFields" class="fields">
+
+<div>
+<label for="kg">Weight (kg)</label>
+<input id="kg" type="number" min="1" step="0.1" value="80">
+</div>
+
+<div>
+<label for="cm">Height (cm)</label>
+<input id="cm" type="number" min="1" step="0.1" value="180">
+</div>
+
+</div>
+
+<div id="usFields" class="fields" hidden>
+
+<div>
+<label for="lb">Weight (lb)</label>
+<input id="lb" type="number" min="1" step="0.1" value="176.4">
+</div>
+
+<div>
+<label for="feet">Height – Feet</label>
+<input id="feet" type="number" min="0" max="8" step="1" value="5">
+</div>
+
+<div>
+<label for="inches">Height – Additional Inches</label>
+<input id="inches" type="number" min="0" max="11.99" step="0.01" value="10.87">
+</div>
+
+</div>
+
+<div class="actions">
+<button type="button" class="calculate" onclick="calculate()">Calculate Calories</button>
+<button type="button" class="reset" onclick="resetCalculator()">Reset</button>
+</div>
+
+<p id="error" role="alert"></p>
+
+<div id="results" class="result" aria-live="polite" hidden>
+
+<h3>Your Estimated Daily Energy Requirements</h3>
+
+<div class="summary">
+
+<div class="metric">
+Basal Metabolic Rate
+<strong id="bmr"></strong>
+Calories/day
+</div>
+
+<div class="metric">
+Weight Maintenance
+<strong id="maintenance"></strong>
+Calories/day
+</div>
+
+<div class="metric">
+Body Mass Index
+<strong id="bmi"></strong>
+kg/m²
+</div>
+
+<div class="metric">
+Activity Multiplier
+<strong id="multiplier"></strong>
+</div>
+
+</div>
+
+<h3>Calculation Details</h3>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Description</th><th>Result</th></tr>
+</thead>
+<tbody>
+<tr><td>Age</td><td id="resultAge"></td></tr>
+<tr><td>Weight</td><td id="resultWeight"></td></tr>
+<tr><td>Height</td><td id="resultHeight"></td></tr>
+<tr><td>Estimated resting energy expenditure</td><td id="resting"></td></tr>
+<tr><td>Estimated additional daily energy expenditure</td><td id="additional"></td></tr>
+<tr><td>Total daily energy expenditure</td><td id="tdee"></td></tr>
+<tr><td>Estimated weekly maintenance calories</td><td id="weekly"></td></tr>
+<tr><td>Estimated daily energy in kilojoules</td><td id="kilojoules"></td></tr>
+</tbody>
+</table>
+</div>
+
+<div id="goalSection">
+
+<h3>Illustrative Weight Management Scenarios</h3>
+
+<p>These figures illustrate modest changes from estimated maintenance energy requirements. They are not personalized dietary prescriptions.</p>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Scenario</th><th>Estimated Calories/Day</th></tr>
+</thead>
+<tbody>
+<tr><td>250-calorie daily deficit</td><td id="loss250"></td></tr>
+<tr><td>500-calorie daily deficit</td><td id="loss500"></td></tr>
+<tr><td>Weight maintenance</td><td id="maintainGoal"></td></tr>
+<tr><td>250-calorie daily surplus</td><td id="gain250"></td></tr>
+<tr><td>500-calorie daily surplus</td><td id="gain500"></td></tr>
+</tbody>
+</table>
+</div>
+
+<p><small>Actual weight changes vary. Energy expenditure changes over time, and a fixed calorie difference does not guarantee a particular rate of weight change.</small></p>
+
+</div>
+
+<h3>Estimated Daily Energy Comparison</h3>
+
+<div class="bar-label">
+<span>Resting energy expenditure</span>
+<strong id="barBmrLabel"></strong>
+</div>
+<div class="bar-track">
+<div id="barBmr" class="bar"></div>
+</div>
+
+<div class="bar-label">
+<span>Total daily energy expenditure</span>
+<strong id="barTdeeLabel"></strong>
+</div>
+<div class="bar-track">
+<div class="bar" style="width:100%;background:#27854b"></div>
+</div>
+
+<p id="warning" class="notice" hidden></p>
+
+<p class="notice">
+<strong>Medical disclaimer:</strong> These calculations are general estimates, not medical advice. Consult a qualified healthcare professional or registered dietitian before making significant dietary changes.
+</p>
+
+</div>
+
+</section>
+
+<section class="card">
+
+<h2>What Is a Calorie?</h2>
+
+<p>A calorie is a unit of energy. In nutrition, the word calorie generally refers to a kilocalorie, abbreviated kcal. One kilocalorie is equivalent to 4.184 kilojoules.</p>
+
+<p>The body requires energy to support breathing, circulation, temperature regulation, digestion, physical movement and other essential physiological functions.</p>
+
+<h2>What Is Basal Metabolic Rate?</h2>
+
+<p>Basal metabolic rate, or BMR, describes the energy required to maintain essential body functions under standardized resting conditions.</p>
+
+<p>Predictive equations estimate resting energy expenditure using measurable characteristics such as age, body weight and height. Actual metabolic requirements may differ from these estimates.</p>
+
+<h2>The Mifflin–St Jeor Equation</h2>
+
+<p>This calculator uses the Mifflin–St Jeor equation, a commonly used predictive equation for resting energy expenditure in adults.</p>
+
+<h3>Male Equation</h3>
+
+<p><strong>BMR = (10 × weight in kg) + (6.25 × height in cm) − (5 × age) + 5</strong></p>
+
+<h3>Female Equation</h3>
+
+<p><strong>BMR = (10 × weight in kg) + (6.25 × height in cm) − (5 × age) − 161</strong></p>
+
+<p>The original equations use male and female categories. These categories are imperfect proxies for differences in body composition and metabolism. Individual requirements may differ, including for people receiving gender-affirming hormone therapy.</p>
+
+<h2>What Is Total Daily Energy Expenditure?</h2>
+
+<p>Total daily energy expenditure, or TDEE, represents the estimated energy used throughout an entire day.</p>
+
+<p>It includes resting metabolism, physical activity and the energy required to process food.</p>
+
+<p>This calculator estimates TDEE by multiplying the predicted resting energy expenditure by a selected activity factor.</p>
+
+<p><strong>TDEE = Estimated BMR × Activity Multiplier</strong></p>
+
+<h2>Physical Activity Multipliers</h2>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Activity Level</th><th>Multiplier</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td>Sedentary</td><td>1.200</td><td>Little exercise or predominantly seated activities.</td></tr>
+<tr><td>Lightly active</td><td>1.375</td><td>Light exercise approximately 1–3 days weekly.</td></tr>
+<tr><td>Moderately active</td><td>1.550</td><td>Moderate exercise approximately 3–5 days weekly.</td></tr>
+<tr><td>Very active</td><td>1.725</td><td>Frequent exercise or substantial daily activity.</td></tr>
+<tr><td>Extra active</td><td>1.900</td><td>Demanding physical work or intensive training.</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>These multipliers are approximate planning conventions. Exercise frequency alone does not determine total energy expenditure. Exercise intensity, occupation and everyday movement also matter.</p>
+
+<h2>Worked Example: Daily Calorie Requirements</h2>
+
+<p>Consider a 40-year-old male weighing 80 kilograms, measuring 180 centimeters in height and selecting a moderately active lifestyle.</p>
+
+<div class="table-wrap">
+<table>
+<tr><th>Measurement</th><th>Value</th></tr>
+<tr><td>Age</td><td>40 years</td></tr>
+<tr><td>Weight</td><td>80 kg</td></tr>
+<tr><td>Height</td><td>180 cm</td></tr>
+<tr><td>Activity multiplier</td><td>1.55</td></tr>
+</table>
+</div>
+
+<p>BMR = (10 × 80) + (6.25 × 180) − (5 × 40) + 5</p>
+
+<p>BMR = 800 + 1,125 − 200 + 5</p>
+
+<p><strong>Estimated BMR = 1,730 calories per day.</strong></p>
+
+<p>TDEE = 1,730 × 1.55</p>
+
+<p><strong>Estimated maintenance requirements = 2,681.5 calories per day.</strong></p>
+
+<h2>Worked Example: Female Resting Energy Expenditure</h2>
+
+<p>Consider a 35-year-old female weighing 65 kilograms, measuring 165 centimeters and selecting a lightly active lifestyle.</p>
+
+<p>BMR = (10 × 65) + (6.25 × 165) − (5 × 35) − 161</p>
+
+<p>BMR = 650 + 1,031.25 − 175 − 161</p>
+
+<p><strong>Estimated BMR = 1,345.25 calories per day.</strong></p>
+
+<p>TDEE = 1,345.25 × 1.375</p>
+
+<p><strong>Estimated maintenance requirements = approximately 1,850 calories per day.</strong></p>
+
+<h2>Understanding Weight Maintenance</h2>
+
+<p>Weight maintenance occurs when energy intake and energy expenditure are approximately balanced over time.</p>
+
+<p>Daily requirements fluctuate with activity, health, sleep, body composition and other factors. A calculated maintenance value is a starting estimate rather than an exact measurement.</p>
+
+<h2>Understanding a Calorie Deficit</h2>
+
+<p>A calorie deficit occurs when energy intake is lower than energy expenditure. A sustained deficit can contribute to weight loss, but individual responses vary.</p>
+
+<p>Excessive calorie restriction can result in inadequate nutrition, fatigue and other health problems. A healthcare professional can help determine whether weight loss is appropriate and establish a safe nutritional plan.</p>
+
+<h2>Understanding a Calorie Surplus</h2>
+
+<p>A calorie surplus occurs when energy intake exceeds energy expenditure. A sustained surplus can contribute to weight gain.</p>
+
+<p>Changes in body composition depend on several factors, including nutritional intake, resistance exercise, underlying health and genetics.</p>
+
+<p>Unintentional weight loss or difficulty maintaining weight should be evaluated by a healthcare professional.</p>
+
+<h2>Factors That Influence Calorie Requirements</h2>
+
+<ul>
+<li>Age and body composition.</li>
+<li>Body weight and height.</li>
+<li>Physical activity and occupation.</li>
+<li>Muscle mass.</li>
+<li>Hormonal and metabolic conditions.</li>
+<li>Medications and underlying illnesses.</li>
+<li>Pregnancy and breastfeeding.</li>
+<li>Recovery from surgery or serious illness.</li>
+</ul>
+
+<h2>Calories and Nutritional Quality</h2>
+
+<p>Meeting energy requirements is only one component of healthy nutrition. Protein, carbohydrates, fats, vitamins, minerals, fiber and adequate hydration also contribute to health.</p>
+
+<p>Foods with similar calorie contents may differ substantially in nutritional value. A balanced eating pattern should consider both energy requirements and nutritional adequacy.</p>
+
+<h2>Understanding Body Mass Index</h2>
+
+<p>Body mass index is calculated by dividing body weight in kilograms by height in meters squared.</p>
+
+<p><strong>BMI = Weight (kg) ÷ Height (m)²</strong></p>
+
+<p>BMI is a screening measurement rather than a direct measure of body fat or a complete assessment of health. It does not distinguish muscle mass from fat mass.</p>
+
+<p>For additional information, visit our <a href="/bmi-calculator.html">BMI Calculator</a>.</p>
+
+<h2>Metric and US Measurement Conversions</h2>
+
+<div class="table-wrap">
+<table>
+<tr><th>Measurement</th><th>Conversion</th></tr>
+<tr><td>1 pound</td><td>0.45359237 kilograms</td></tr>
+<tr><td>1 inch</td><td>2.54 centimeters</td></tr>
+<tr><td>1 foot</td><td>12 inches</td></tr>
+<tr><td>1 kilocalorie</td><td>4.184 kilojoules</td></tr>
+</table>
+</div>
+
+<h2>Limitations of This Calculator</h2>
+
+<p>This calculator uses population-based predictive equations and approximate activity multipliers. It does not directly measure metabolic rate.</p>
+
+<p>It is not intended for children, pregnant or breastfeeding individuals, people with eating disorders, critically ill patients or individuals requiring specialized nutritional support.</p>
+
+<p>People with diabetes, thyroid disease, kidney disease, liver disease or other medical conditions may require individualized nutritional assessment.</p>
+
+<p>Very low calorie diets require medical supervision. The calculator does not display deficit scenarios below conservative screening thresholds, but values above these thresholds are not automatically safe or appropriate.</p>
+
+<h2>Frequently Asked Questions</h2>
+
+<h3>Is BMR the same as daily calorie requirements?</h3>
+
+<p>No. BMR estimates resting energy expenditure. Total daily energy expenditure also accounts for activity and other daily energy requirements.</p>
+
+<h3>How accurate is a calorie calculator?</h3>
+
+<p>Calorie calculators provide estimates. Actual requirements can differ because of individual metabolic characteristics, body composition and activity patterns.</p>
+
+<h3>Does exercise increase daily calorie requirements?</h3>
+
+<p>Physical activity generally increases energy expenditure. The amount depends on the type, duration and intensity of the activity.</p>
+
+<h3>Can I use this calculator during pregnancy?</h3>
+
+<p>No. Pregnancy and breastfeeding involve additional nutritional considerations that are not included in this calculator.</p>
+
+<h3>Does this calculator guarantee weight loss?</h3>
+
+<p>No. Weight changes depend on many factors, and calculated calorie differences do not guarantee a specific outcome.</p>
+
+<h3>Should I recalculate after my weight changes?</h3>
+
+<p>Estimated energy requirements may change with body weight, age and activity. Recalculation can provide an updated estimate.</p>
+
+<h3>Is my personal information stored?</h3>
+
+<p>The calculator performs calculations locally in your browser and does not itself transmit or store your entered measurements.</p>
+
+<h2>References and Further Reading</h2>
+
+<p>Mifflin MD, St Jeor ST, Hill LA, Scott BJ, Daugherty SA, Koh YO. A new predictive equation for resting energy expenditure in healthy individuals. American Journal of Clinical Nutrition. 1990;51(2):241–247.</p>
+
+<p><a href="https://pubmed.ncbi.nlm.nih.gov/2305711/" target="_blank" rel="noopener noreferrer">Original Mifflin–St Jeor study</a></p>
+
+<p><a href="https://www.niddk.nih.gov/bwp" target="_blank" rel="noopener noreferrer">National Institute of Diabetes and Digestive and Kidney Diseases – Body Weight Planner</a></p>
+
+<p><a href="https://www.myplate.gov/" target="_blank" rel="noopener noreferrer">USDA MyPlate – Nutrition Information</a></p>
+
+<h2>Related Calculators</h2>
+
+<p>
+<a href="/bmi-calculator.html">BMI Calculator</a> |
+<a href="/age-calculator.html">Age Calculator</a> |
+<a href="/percentage-calculator.html">Percentage Calculator</a> |
+<a href="/">Browse All Calculators</a>
+</p>
+
+</section>
+
+</main>
+
+<footer>
+<p>© 2026 Calculate All Things</p>
+<a href="/">Home</a>
+</footer>
+
+<script>
+
+const get=id=>document.getElementById(id);
+
+let previousUnits="metric";
+
+function read(id){
+
+const value=get(id).value.trim();
+
+return value===""?NaN:Number(value);
+
+}
+
+function put(id,value){
+
+get(id).textContent=value;
+
+}
+
+function format(value,digits=0){
+
+return value.toLocaleString("en-US",{
+minimumFractionDigits:digits,
+maximumFractionDigits:digits
+});
+
+}
+
+function calories(value){
+
+return format(value)+" kcal/day";
+
+}
+
+function invalidate(){
+
+get("results").hidden=true;
+
+put("error","");
+
+}
+
+function changeUnits(){
+
+const units=get("units").value;
+
+if(units!==previousUnits){
+
+if(units==="us"){
+
+const kg=read("kg");
+
+const cm=read("cm");
+
+if(Number.isFinite(kg)&&kg>0){
+
+get("lb").value=(kg/0.45359237).toFixed(2);
+
+}
+
+if(Number.isFinite(cm)&&cm>0){
+
+const totalInches=Math.round(cm/2.54*100)/100;
+
+const feet=Math.floor(totalInches/12);
+
+get("feet").value=feet;
+
+get("inches").value=(totalInches-feet*12).toFixed(2);
+
+}
+
+}else{
+
+const lb=read("lb");
+
+const feet=read("feet");
+
+const inches=read("inches");
+
+if(Number.isFinite(lb)&&lb>0){
+
+get("kg").value=(lb*0.45359237).toFixed(2);
+
+}
+
+if(Number.isInteger(feet)&&feet>=0&&
+Number.isFinite(inches)&&inches>=0&&inches<12){
+
+get("cm").value=((feet*12+inches)*2.54).toFixed(2);
+
+}
+
+}
+
+}
+
+previousUnits=units;
+
+get("metricFields").hidden=units!=="metric";
+
+get("usFields").hidden=units!=="us";
+
+invalidate();
+
+}
+
+function calculate(){
+
+invalidate();
+
+const age=read("age");
+
+const sex=get("sex").value;
+
+const activity=Number(get("activity").value);
+
+let weight,height;
+
+if(get("units").value==="metric"){
+
+weight=read("kg");
+
+height=read("cm");
+
+}else{
+
+const pounds=read("lb");
+
+const feet=read("feet");
+
+const inches=read("inches");
+
+if(!Number.isInteger(feet)||feet<0||
+!Number.isFinite(inches)||inches<0||inches>=12){
+
+put("error","Enter valid feet and additional inches between 0 and less than 12.");
+
+return;
+
+}
+
+weight=pounds*0.45359237;
+
+height=(feet*12+inches)*2.54;
+
+}
+
+if(!Number.isInteger(age)||age<18||age>120){
+
+put("error","This calculator supports adults aged 18 to 120 years.");
+
+return;
+
+}
+
+if(!Number.isFinite(weight)||weight<20||weight>500){
+
+put("error","Enter a weight between 20 and 500 kilograms, or the equivalent in pounds.");
+
+return;
+
+}
+
+if(!Number.isFinite(height)||height<100||height>250){
+
+put("error","Enter a height between 100 and 250 centimeters, or the equivalent in feet and inches.");
+
+return;
+
+}
+
+if(![1.2,1.375,1.55,1.725,1.9].includes(activity)){
+
+put("error","Select a valid activity level.");
+
+return;
+
+}
+
+const bmr=10*weight+6.25*height-5*age+
+(sex==="male"?5:-161);
+
+if(bmr<=0){
+
+put("error","These measurements are outside the useful range of the predictive equation.");
+
+return;
+
+}
+
+const tdee=bmr*activity;
+
+const bmi=weight/Math.pow(height/100,2);
+
+put("bmr",format(bmr));
+
+put("maintenance",format(tdee));
+
+put("bmi",format(bmi,1));
+
+put("multiplier",format(activity,3));
+
+put("resultAge",age+" years");
+
+put("resultWeight",format(weight,2)+" kg / "+format(weight/0.45359237,2)+" lb");
+
+put("resultHeight",format(height,2)+" cm");
+
+put("resting",calories(bmr));
+
+put("additional",calories(tdee-bmr));
+
+put("tdee",calories(tdee));
+
+put("weekly",format(tdee*7)+" kcal/week");
+
+put("kilojoules",format(tdee*4.184)+" kJ/day");
+
+const warnings=[];
+
+const floor=sex==="male"?1500:1200;
+
+const allowScenarios=bmi>=18.5&&age<65;
+
+get("goalSection").hidden=!allowScenarios;
+
+if(allowScenarios){
+
+put("maintainGoal",calories(tdee));
+
+put("loss250",tdee-250>=floor
+?calories(tdee-250)
+:"Individual assessment needed");
+
+put("loss500",tdee-500>=floor
+?calories(tdee-500)
+:"Individual assessment needed");
+
+put("gain250",calories(tdee+250));
+
+put("gain500",calories(tdee+500));
+
+if(tdee-500<floor){
+
+warnings.push(
+"One or more calorie deficit scenarios are withheld because they fall below the calculator's conservative screening thresholds. These thresholds do not establish individual nutritional safety."
+);
+
+}
+
+}
+
+if(bmi<18.5){
+
+warnings.push(
+"Weight management scenarios are withheld because the calculated BMI is below 18.5. Seek individualized nutritional assessment."
+);
+
+}
+
+if(age>=65){
+
+warnings.push(
+"Weight management scenarios are withheld for adults aged 65 or older because nutritional needs, muscle preservation and frailty require individual consideration."
+);
+
+}
+
+if(bmi>=40){
+
+warnings.push(
+"Predictive equations may be less accurate at extremes of body composition. Individual clinical assessment may be helpful."
+);
+
+}
+
+put("barBmrLabel",format(bmr)+" kcal");
+
+put("barTdeeLabel",format(tdee)+" kcal");
+
+get("barBmr").style.width=(bmr/tdee*100)+"%";
+
+put("warning",warnings.join(" "));
+
+get("warning").hidden=warnings.length===0;
+
+get("results").hidden=false;
+
+}
+
+function resetCalculator(){
+
+get("units").value="metric";
+
+previousUnits="metric";
+
+get("sex").value="male";
+
+get("age").value=40;
+
+get("activity").value="1.55";
+
+get("kg").value=80;
+
+get("cm").value=180;
+
+get("lb").value=176.4;
+
+get("feet").value=5;
+
+get("inches").value=10.87;
+
+get("metricFields").hidden=false;
+
+get("usFields").hidden=true;
+
+calculate();
+
+}
+
+document.querySelectorAll("input,select").forEach(element=>{
+
+element.addEventListener("input",invalidate);
+
+element.addEventListener("change",invalidate);
+
+});
+
+resetCalculator();
+
+</script>
+
+</body>
+</html>
